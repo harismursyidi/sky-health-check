@@ -1,0 +1,14 @@
+{
+  "name": "example.com",
+  "short_name": "example",
+  "description": "Free Website Health Check plus network & security tools. SSL, DNS, WHOIS, IP geo, port scan, speed test.",
+  "start_url": "https://www.example.com/",
+  "display": "standalone",
+  "background_color": "#0a0a0c",
+  "theme_color": "#22d3ee",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

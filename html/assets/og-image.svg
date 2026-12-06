@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="0%" r="80%">
+      <stop offset="0%" stop-color="#0a0a0c"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="35%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1199" height="629" fill="none" stroke="#22d3ee" stroke-opacity="0.15"/>
+
+  <!-- Logo mark -->
+  <g transform="translate(540,120) scale(5)">
+    <path d="M24 4 L10 9 V22 C10 31.5 16 37 24 41 C32 37 38 31.5 38 22 V9 L24 4 Z" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M17 22 L22 27 L31 17" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="600" y="420" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="76" fill="#f0f0f0" letter-spacing="-2">example.com</text>
+  <text x="600" y="478" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="30" fill="#888">12 free network &amp; security tools — no signup, no tracking</text>
+
+  <!-- tool chips -->
+  <g font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="22" fill="#22d3ee">
+    <rect x="300" y="535" width="120" height="44" rx="22" fill="#22d3ee" fill-opacity="0.08" stroke="#22d3ee" stroke-opacity="0.2"/>
+    <text x="360" y="563" text-anchor="middle">SSL</text>
+    <rect x="438" y="535" width="120" height="44" rx="22" fill="#22d3ee" fill-opacity="0.08" stroke="#22d3ee" stroke-opacity="0.2"/>
+    <text x="498" y="563" text-anchor="middle">DNS</text>
+    <rect x="576" y="535" width="150" height="44" rx="22" fill="#22d3ee" fill-opacity="0.08" stroke="#22d3ee" stroke-opacity="0.2"/>
+    <text x="651" y="563" text-anchor="middle">WHOIS</text>
+    <rect x="744" y="535" width="140" height="44" rx="22" fill="#22d3ee" fill-opacity="0.08" stroke="#22d3ee" stroke-opacity="0.2"/>
+    <text x="814" y="563" text-anchor="middle">PORTS</text>
+  </g>
+</svg>

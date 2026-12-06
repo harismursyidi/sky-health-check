@@ -1,0 +1,33 @@
+# Docker & archives
+*.tar
+*.tar.gz
+
+# Secrets, keys, certificates, and environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Runtime databases & caches
+*.sqlite
+*.sqlite3
+*.db
+.phpunit.cache/
+vendor/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+.cursor/
+
+# Logs
+*.log

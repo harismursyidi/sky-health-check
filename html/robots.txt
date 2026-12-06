@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.example.com/sitemap.xml
+Disallow: /api/
+Disallow: /_includes/
+Disallow: /_archive/
+Disallow: /projects/
+Disallow: /case-study/
+Disallow: /assets/
+Allow: /assets/icon-192.png
+Allow: /assets/icon-512.png
+Allow: /assets/og-image.png

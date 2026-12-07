@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'my-ip';
 $current_slug = 'tools';
-$page_title = 'What Is My IP — Check IP Address & Geolocation — example.com';
+$page_title = 'What Is My IP — Check IP Address & Geolocation — sky-health-check';
 $page_desc = 'Check your public IP address, IPv4/IPv6 type, geolocation, browser info, and connection details. Free, instant.';
 $page_url = 'https://www.example.com/my-ip/';
 $canonical = 'https://www.example.com/my-ip/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"What Is My IP","url":"https://www.example.com/my-ip/","description":"Check your public IP address, geolocation, browser info, and connection details. Free, instant.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"What Is My IP","url":"https://www.example.com/my-ip/","description":"Check your public IP address, geolocation, browser info, and connection details. Free, instant.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

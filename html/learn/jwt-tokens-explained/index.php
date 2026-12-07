@@ -1,11 +1,11 @@
 <?php
 $noindex = true;
 $current_slug = 'learn';
-$page_title = 'JWT Tokens Explained — example.com';
+$page_title = 'JWT Tokens Explained — sky-health-check';
 $page_desc = 'Learn how JWT tokens work, their header.payload.signature structure, use cases, security considerations, and how they compare to session-based authentication.';
 $page_url = 'https://www.example.com/learn/jwt-tokens-explained/';
 $canonical = 'https://www.example.com/learn/jwt-tokens-explained/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"JWT Tokens Explained: Structure, Security, and Use Cases","url":"https://www.example.com/learn/jwt-tokens-explained/","description":"How JWT tokens work, their three-part structure, security best practices, and session comparison.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"JWT Tokens Explained: Structure, Security, and Use Cases","url":"https://www.example.com/learn/jwt-tokens-explained/","description":"How JWT tokens work, their three-part structure, security best practices, and session comparison.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

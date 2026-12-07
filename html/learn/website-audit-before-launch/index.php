@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'How to Audit a Website Before Launch — example.com';
+$page_title = 'How to Audit a Website Before Launch — sky-health-check';
 $page_desc = 'A practical pre-launch website audit guide covering SSL, DNS, email, robots.txt, and security basics — so you go live without surprises.';
 $page_url = 'https://www.example.com/learn/website-audit-before-launch/';
 $canonical = 'https://www.example.com/learn/website-audit-before-launch/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How to Audit a Website Before Launch","url":"https://www.example.com/learn/website-audit-before-launch/","description":"Practical pre-launch website audit guide for SSL, DNS, email, and security.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How to Audit a Website Before Launch","url":"https://www.example.com/learn/website-audit-before-launch/","description":"Practical pre-launch website audit guide for SSL, DNS, email, and security.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 <?php include '../../_includes/learn-article-styles.php'; ?>
@@ -18,7 +18,7 @@ $jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How to
   </div>
 
   <h1>How to Audit a Website Before Launch</h1>
-  <p class="intro">Launch day is not the time to discover that HTTPS is broken, email bounces, or Google is indexing your staging pages. A focused pre-launch audit catches configuration mistakes while they are still cheap to fix. This guide walks through the checks that matter most for a typical business site — and points you to free tools on example.com for each step.</p>
+  <p class="intro">Launch day is not the time to discover that HTTPS is broken, email bounces, or Google is indexing your staging pages. A focused pre-launch audit catches configuration mistakes while they are still cheap to fix. This guide walks through the checks that matter most for a typical business site — and points you to free tools on sky-health-check for each step.</p>
 
   <div class="learn-section">
     <h2>Why a Pre-Launch Audit Matters</h2>

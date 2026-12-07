@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Understanding HTTP Headers — example.com';
+$page_title = 'Understanding HTTP Headers — sky-health-check';
 $page_desc = 'A complete guide to HTTP headers — what they are, common request and response headers, security headers, and how to inspect headers for any website.';
 $page_url = 'https://www.example.com/learn/understanding-http-headers/';
 $canonical = 'https://www.example.com/learn/understanding-http-headers/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Understanding HTTP Headers: A Complete Guide","url":"https://www.example.com/learn/understanding-http-headers/","description":"A complete guide to HTTP headers for web developers and security professionals.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Understanding HTTP Headers: A Complete Guide","url":"https://www.example.com/learn/understanding-http-headers/","description":"A complete guide to HTTP headers for web developers and security professionals.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

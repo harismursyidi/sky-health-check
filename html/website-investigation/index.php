@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'website-investigation';
 $current_slug = 'website-investigation';
-$page_title = 'Free Website Health Check — example.com';
+$page_title = 'Free Website Health Check — sky-health-check';
 $page_desc = 'Check any website for security, SSL, email, and speed issues. Free instant health report in plain English — no signup.';
 $page_url = 'https://www.example.com/website-investigation/';
 $canonical = 'https://www.example.com/website-investigation/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Website Health Check","url":"https://www.example.com/website-investigation/","description":"Check any website for security, SSL, email, and speed issues. Free instant health report in plain English — no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Website Health Check","url":"https://www.example.com/website-investigation/","description":"Check any website for security, SSL, email, and speed issues. Free instant health report in plain English — no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'How do I check if a website is safe?', 'a' => 'Enter any domain in the box above and run a quick check. You get a plain-English report covering SSL, DNS, email setup, security headers, and page speed — usually in about 5 seconds. No account needed.'],
   ['q' => 'What does the Website Health Check cover?', 'a' => 'Quick check runs 11 tests: HTTPS certificate, DNS records, email authentication (SPF/DKIM/DMARC), security headers, robots.txt, ads.txt, page speed, and more. Full check adds network routing and a check that the site answers on HTTP and HTTPS.'],

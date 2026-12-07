@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'How to Read a Website Health Report — example.com';
-$page_desc = 'Learn how to interpret each section of the example.com Website Health Check report — priority issues, SSL, DNS, email, headers, and performance findings.';
+$page_title = 'How to Read a Website Health Report — sky-health-check';
+$page_desc = 'Learn how to interpret each section of the sky-health-check Website Health Check report — priority issues, SSL, DNS, email, headers, and performance findings.';
 $page_url = 'https://www.example.com/learn/how-to-read-website-health-report/';
 $canonical = 'https://www.example.com/learn/how-to-read-website-health-report/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How to Read a Website Health Report","url":"https://www.example.com/learn/how-to-read-website-health-report/","description":"Guide to interpreting Website Health Check report sections and findings.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How to Read a Website Health Report","url":"https://www.example.com/learn/how-to-read-website-health-report/","description":"Guide to interpreting Website Health Check report sections and findings.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 <?php include '../../_includes/learn-article-styles.php'; ?>

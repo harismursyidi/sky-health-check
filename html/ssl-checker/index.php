@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'ssl-checker';
 $current_slug = 'tools';
-$page_title = 'Free SSL Certificate Checker — example.com';
+$page_title = 'Free SSL Certificate Checker — sky-health-check';
 $page_desc = 'Check SSL/TLS certificate details for any domain. Verify issuer, expiry, protocol, and get a validity rating. Free, instant, no signup.';
 $page_url = 'https://www.example.com/ssl-checker/';
 $canonical = 'https://www.example.com/ssl-checker/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free SSL Certificate Checker","url":"https://www.example.com/ssl-checker/","description":"Check SSL/TLS certificate details for any domain. Verify issuer, expiry, protocol, and get a validity rating. Free, instant, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free SSL Certificate Checker","url":"https://www.example.com/ssl-checker/","description":"Check SSL/TLS certificate details for any domain. Verify issuer, expiry, protocol, and get a validity rating. Free, instant, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'How do I check if an SSL certificate is valid?', 'a' => 'Enter the domain above and click Check. You will see the issuer, expiry date, days remaining, TLS protocol version, and whether the certificate chain is trusted.'],
   ['q' => 'What happens when an SSL certificate expires?', 'a' => 'Browsers show a security warning and block visitors from reaching your site. Check certificates regularly and renew before expiry — often every 90 days with Let\'s Encrypt.'],

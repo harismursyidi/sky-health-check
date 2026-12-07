@@ -1,11 +1,11 @@
 <?php
 $noindex = true;
 $current_slug = 'learn';
-$page_title = 'The Complete Guide to QR Codes — example.com';
+$page_title = 'The Complete Guide to QR Codes — sky-health-check';
 $page_desc = 'Learn how QR codes work, the difference between static and dynamic codes, error correction levels, security risks, and practical use cases.';
 $page_url = 'https://www.example.com/learn/guide-to-qr-codes/';
 $canonical = 'https://www.example.com/learn/guide-to-qr-codes/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"The Complete Guide to QR Codes","url":"https://www.example.com/learn/guide-to-qr-codes/","description":"How QR codes work, static vs dynamic, error correction, security risks, and use cases.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"The Complete Guide to QR Codes","url":"https://www.example.com/learn/guide-to-qr-codes/","description":"How QR codes work, static vs dynamic, error correction, security risks, and use cases.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Fix Email After a DNS Migration — example.com';
+$page_title = 'Fix Email After a DNS Migration — sky-health-check';
 $page_desc = 'Practical playbook when a site move breaks email: verify MX, SPF, DKIM, DMARC, and PTR, clear TTL lag, and confirm with live DNS tools — without guessing.';
 $page_url = 'https://www.example.com/learn/fix-email-after-dns-migration/';
 $canonical = 'https://www.example.com/learn/fix-email-after-dns-migration/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Fix Email After a DNS Migration","url":"https://www.example.com/learn/fix-email-after-dns-migration/","description":"Step-by-step recovery when DNS or hosting changes break email delivery.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Fix Email After a DNS Migration","url":"https://www.example.com/learn/fix-email-after-dns-migration/","description":"Step-by-step recovery when DNS or hosting changes break email delivery.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 <?php include '../../_includes/learn-article-styles.php'; ?>
@@ -18,7 +18,7 @@ $jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Fix Em
   </div>
 
   <h1>Fix Email After a DNS Migration</h1>
-  <p class="intro">The homepage loads. Certificates are green. Customers still say “we emailed you yesterday.” That pattern almost always means the migration updated <em>web</em> DNS (A/AAAA/CNAME) and left <em>mail</em> DNS (MX, SPF, DKIM, DMARC) or reverse DNS behind. This playbook is the order we use when diagnosing that failure with example.com tools.</p>
+  <p class="intro">The homepage loads. Certificates are green. Customers still say “we emailed you yesterday.” That pattern almost always means the migration updated <em>web</em> DNS (A/AAAA/CNAME) and left <em>mail</em> DNS (MX, SPF, DKIM, DMARC) or reverse DNS behind. This playbook is the order we use when diagnosing that failure with sky-health-check tools.</p>
 
   <div class="learn-section">
     <h2>1. Confirm the symptom class</h2>

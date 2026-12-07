@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'markdown-preview';
 $current_slug = 'tools';
-$page_title = 'Free Markdown Preview — example.com';
+$page_title = 'Free Markdown Preview — sky-health-check';
 $page_desc = 'Preview Markdown in real time with a live two-panel editor. Supports GitHub-flavored Markdown, tables, code blocks, and more — completely free and client-side.';
 $page_url = 'https://www.example.com/markdown-preview/';
 $canonical = 'https://www.example.com/markdown-preview/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Markdown Preview","url":"https://www.example.com/markdown-preview/","description":"Preview Markdown in real time with a live two-panel editor. Free, no signup, no data sent to any server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Markdown Preview","url":"https://www.example.com/markdown-preview/","description":"Preview Markdown in real time with a live two-panel editor. Free, no signup, no data sent to any server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [
@@ -90,7 +90,7 @@ You can write **bold text**, *italic text*, or ***both***. Add ~~strikethrough~~
 
 ### Links and Images
 
-[Visit example.com](https://www.example.com) for more free tools.
+[Visit sky-health-check](https://www.example.com) for more free tools.
 
 ![Placeholder image](https://placehold.co/600x200/6c63ff/white?text=Markdown+Preview)
 

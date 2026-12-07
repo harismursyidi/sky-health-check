@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'password-generator';
 $current_slug = 'tools';
-$page_title = 'Free Password Generator — example.com';
+$page_title = 'Free Password Generator — sky-health-check';
 $page_desc = 'Generate strong, random passwords with customizable length, character types, and entropy. Copy instantly. Free, no signup, no data stored.';
 $page_url = 'https://www.example.com/password-generator/';
 $canonical = 'https://www.example.com/password-generator/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Password Generator","url":"https://www.example.com/password-generator/","description":"Generate strong, random passwords with customizable length, character types, and entropy. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Password Generator","url":"https://www.example.com/password-generator/","description":"Generate strong, random passwords with customizable length, character types, and entropy. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

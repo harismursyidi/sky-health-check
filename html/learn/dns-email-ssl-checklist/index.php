@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'DNS, Email, and SSL Checklist for Small Business Sites — example.com';
+$page_title = 'DNS, Email, and SSL Checklist for Small Business Sites — sky-health-check';
 $page_desc = 'A practical checklist for small business websites — DNS records, email authentication, and SSL setup explained with free verification tools.';
 $page_url = 'https://www.example.com/learn/dns-email-ssl-checklist/';
 $canonical = 'https://www.example.com/learn/dns-email-ssl-checklist/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"DNS, Email, and SSL Checklist for Small Business Sites","url":"https://www.example.com/learn/dns-email-ssl-checklist/","description":"Checklist covering DNS, email auth, and SSL for small business websites.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"DNS, Email, and SSL Checklist for Small Business Sites","url":"https://www.example.com/learn/dns-email-ssl-checklist/","description":"Checklist covering DNS, email auth, and SSL for small business websites.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 <?php include '../../_includes/learn-article-styles.php'; ?>

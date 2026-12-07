@@ -3,11 +3,11 @@ require_once __DIR__ . '/../_includes/tool-registry.php';
 $tool_count = skyai_tool_count($tool_categories);
 
 $current_slug = 'tools';
-$page_title = 'All Tools — example.com';
+$page_title = 'All Tools — sky-health-check';
 $page_desc = "Browse all {$tool_count} free network & security tools: SSL checker, DNS lookup, WHOIS, JWT decoder, JSON formatter, website reachability, and more.";
 $page_url = 'https://www.example.com/tools/';
 $canonical = 'https://www.example.com/tools/';
-$jsonld = '{"@context":"https://schema.org","@type":"CollectionPage","name":"All Network & Security Tools","url":"https://www.example.com/tools/","description":"Browse all free network & security tools by category.","isPartOf":{"@type":"WebSite","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"CollectionPage","name":"All Network & Security Tools","url":"https://www.example.com/tools/","description":"Browse all free network & security tools by category.","isPartOf":{"@type":"WebSite","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../_includes/head.php'; ?>
 

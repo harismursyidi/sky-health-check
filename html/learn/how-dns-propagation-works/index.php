@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'How DNS Propagation Works — example.com';
+$page_title = 'How DNS Propagation Works — sky-health-check';
 $page_desc = 'Understand DNS propagation, TTL, caching layers, why changes take time to appear globally, and how to speed up DNS updates.';
 $page_url = 'https://www.example.com/learn/how-dns-propagation-works/';
 $canonical = 'https://www.example.com/learn/how-dns-propagation-works/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How DNS Propagation Works: TTL, Caching, and Global Updates","url":"https://www.example.com/learn/how-dns-propagation-works/","description":"Understand DNS propagation, TTL, caching layers, and how to speed up DNS updates.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How DNS Propagation Works: TTL, Caching, and Global Updates","url":"https://www.example.com/learn/how-dns-propagation-works/","description":"Understand DNS propagation, TTL, caching layers, and how to speed up DNS updates.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

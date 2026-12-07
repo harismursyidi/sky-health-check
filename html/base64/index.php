@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'base64';
 $current_slug = 'tools';
-$page_title = 'Free Base64 Encoder & Decoder — example.com';
+$page_title = 'Free Base64 Encoder & Decoder — sky-health-check';
 $page_desc = 'Encode and decode Base64 strings instantly in your browser. Supports standard and URL-safe Base64. Free, no signup, no data sent to any server.';
 $page_url = 'https://www.example.com/base64/';
 $canonical = 'https://www.example.com/base64/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Base64 Encoder & Decoder","url":"https://www.example.com/base64/","description":"Encode and decode Base64 strings instantly in your browser. Supports standard and URL-safe Base64. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Base64 Encoder & Decoder","url":"https://www.example.com/base64/","description":"Encode and decode Base64 strings instantly in your browser. Supports standard and URL-safe Base64. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

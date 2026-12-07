@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Post-Migration Website Checklist — example.com';
+$page_title = 'Post-Migration Website Checklist — sky-health-check';
 $page_desc = 'What to verify after moving your website to a new host or CDN — DNS, SSL, redirects, headers, performance, and email deliverability.';
 $page_url = 'https://www.example.com/learn/post-migration-website-checklist/';
 $canonical = 'https://www.example.com/learn/post-migration-website-checklist/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Post-Migration Website Checklist","url":"https://www.example.com/learn/post-migration-website-checklist/","description":"A practical checklist for verifying your website after migrating to a new host or CDN.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Post-Migration Website Checklist","url":"https://www.example.com/learn/post-migration-website-checklist/","description":"A practical checklist for verifying your website after migrating to a new host or CDN.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 <?php include '../../_includes/learn-article-styles.php'; ?>

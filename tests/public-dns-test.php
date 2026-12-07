@@ -9,7 +9,7 @@ function check(bool $cond, string $msg): void {
     $fail++;
 }
 
-check(dnsAbsolute('example.com') === 'example.com.', 'hostname is queried as an absolute name');
+check(dnsAbsolute('sky-health-check') === 'sky-health-check.', 'hostname is queried as an absolute name');
 check(dnsAbsolute('1.1.1.1') === '1.1.1.1', 'an IP is left unchanged');
 
 $dmarc = 'v=DMARC1;p=quarantine;pct=0;rua=mailto:a@example.com';

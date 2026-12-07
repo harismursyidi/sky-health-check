@@ -1,6 +1,6 @@
 <?php
 /**
- * example.com Tools API
+ * sky-health-check Tools API
  * Lightweight proxy — runs lookups server-side to avoid CORS.
  */
 
@@ -527,7 +527,7 @@ function skyaiFetchUrl(string $url, string $method = 'GET', int $timeout = 10, b
             CURLOPT_TIMEOUT => $timeout,
             CURLOPT_CONNECTTIMEOUT => min(8, $timeout),
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_USERAGENT => 'example.com/1.0 Tools Bot',
+            CURLOPT_USERAGENT => 'sky-health-check/1.0 Tools Bot',
             CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $ip],
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         ];
@@ -799,7 +799,7 @@ function ipGeoBatch(array $ips) {
     $ctx = stream_context_create([
         'http' => [
             'method' => 'POST',
-            'header' => "Content-Type: application/json\r\nUser-Agent: example.com/1.0 Tools Bot\r\n",
+            'header' => "Content-Type: application/json\r\nUser-Agent: sky-health-check/1.0 Tools Bot\r\n",
             'content' => json_encode($ips),
             'timeout' => 10,
         ],
@@ -1092,7 +1092,7 @@ function dohAnswers(array $names, string $type): ?array {
                 CURLOPT_TIMEOUT => 4,
                 CURLOPT_CONNECTTIMEOUT => 2,
                 CURLOPT_HTTPHEADER => ['Accept: application/dns-json'],
-                CURLOPT_USERAGENT => 'example.com/1.0 Tools Bot',
+                CURLOPT_USERAGENT => 'sky-health-check/1.0 Tools Bot',
             ]);
             curl_multi_add_handle($mh, $ch);
             $handles[$name] = $ch;
@@ -1149,7 +1149,7 @@ function subdomainLookupMap(array $names, string $type, ?array &$all = null): ?a
                 CURLOPT_TIMEOUT => 4,
                 CURLOPT_CONNECTTIMEOUT => 2,
                 CURLOPT_HTTPHEADER => ['Accept: application/dns-json'],
-                CURLOPT_USERAGENT => 'example.com/1.0 Tools Bot',
+                CURLOPT_USERAGENT => 'sky-health-check/1.0 Tools Bot',
             ]);
             curl_multi_add_handle($mh, $ch);
             $handles[$name] = $ch;
@@ -1421,7 +1421,7 @@ function dnsQueryDoH($baseUrl, $domain, $typeCode, $typeLabel) {
 
     $headers = $isGoogle ? '' : "Accept: application/dns-json\r\n";
     $ctx = stream_context_create([
-        'http' => ['method' => 'GET', 'timeout' => 8, 'header' => $headers . "User-Agent: example.com/1.0 Tools Bot\r\n"],
+        'http' => ['method' => 'GET', 'timeout' => 8, 'header' => $headers . "User-Agent: sky-health-check/1.0 Tools Bot\r\n"],
         'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],
     ]);
     $body = @file_get_contents($url, false, $ctx);

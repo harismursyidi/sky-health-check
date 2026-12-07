@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'CSP Header Guide: Content Security Policy Explained — example.com';
+$page_title = 'CSP Header Guide: Content Security Policy Explained — sky-health-check';
 $page_desc = 'A complete guide to Content-Security-Policy headers — how CSP works, directive syntax, common policies, nonce/hash approaches, and CSP reporting.';
 $page_url = 'https://www.example.com/learn/csp-header-guide/';
 $canonical = 'https://www.example.com/learn/csp-header-guide/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Content Security Policy (CSP) Header Guide","url":"https://www.example.com/learn/csp-header-guide/","description":"A complete guide to Content-Security-Policy headers, directives, nonces, hashes, and reporting.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Content Security Policy (CSP) Header Guide","url":"https://www.example.com/learn/csp-header-guide/","description":"A complete guide to Content-Security-Policy headers, directives, nonces, hashes, and reporting.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

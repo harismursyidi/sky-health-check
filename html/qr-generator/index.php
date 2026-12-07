@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'qr-generator';
 $current_slug = 'tools';
-$page_title = 'Free QR Code Generator — example.com';
+$page_title = 'Free QR Code Generator — sky-health-check';
 $page_desc = 'Generate QR codes for URLs, text, WiFi networks, and email. Customizable size, colors, and error correction. Free, runs entirely in your browser.';
 $page_url = 'https://www.example.com/qr-generator/';
 $canonical = 'https://www.example.com/qr-generator/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free QR Code Generator","url":"https://www.example.com/qr-generator/","description":"Generate QR codes for URLs, text, WiFi, and email. Customizable size, colors, and error correction. Free, runs in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free QR Code Generator","url":"https://www.example.com/qr-generator/","description":"Generate QR codes for URLs, text, WiFi, and email. Customizable size, colors, and error correction. Free, runs in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

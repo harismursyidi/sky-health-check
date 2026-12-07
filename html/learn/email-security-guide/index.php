@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Email Security Guide — example.com';
+$page_title = 'Email Security Guide — sky-health-check';
 $page_desc = 'Learn about email security fundamentals: SPF, DKIM, DMARC, email spoofing, how to check your email authentication, and protect against phishing.';
 $page_url = 'https://www.example.com/learn/email-security-guide/';
 $canonical = 'https://www.example.com/learn/email-security-guide/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Email Security Guide: SPF, DKIM, DMARC, and Spoofing Protection","url":"https://www.example.com/learn/email-security-guide/","description":"A practical email security guide covering SPF, DKIM, DMARC, spoofing, and how to check email authentication.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Email Security Guide: SPF, DKIM, DMARC, and Spoofing Protection","url":"https://www.example.com/learn/email-security-guide/","description":"A practical email security guide covering SPF, DKIM, DMARC, spoofing, and how to check email authentication.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'color-converter';
 $current_slug = 'tools';
-$page_title = 'Free Color Converter — HEX RGB HSL — example.com';
+$page_title = 'Free Color Converter — HEX RGB HSL — sky-health-check';
 $page_desc = 'Convert colors between HEX, RGB, HSL, and HWB formats instantly. Get contrast ratios, complementary colors, and CSS values ready to copy. Free, runs in your browser.';
 $page_url = 'https://www.example.com/color-converter/';
 $canonical = 'https://www.example.com/color-converter/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Color Converter","url":"https://www.example.com/color-converter/","description":"Convert colors between HEX, RGB, HSL, and HWB formats instantly. Get contrast ratios, complementary colors, and CSS values. Free, runs in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Color Converter","url":"https://www.example.com/color-converter/","description":"Convert colors between HEX, RGB, HSL, and HWB formats instantly. Get contrast ratios, complementary colors, and CSS values. Free, runs in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

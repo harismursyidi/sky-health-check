@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Email Authentication: SPF, DKIM, and DMARC Explained — example.com';
+$page_title = 'Email Authentication: SPF, DKIM, and DMARC Explained — sky-health-check';
 $page_desc = 'A complete guide to email authentication — SPF, DKIM, and DMARC. Learn how these DNS records prevent spoofing, phishing, and improve email deliverability.';
 $page_url = 'https://www.example.com/learn/email-authentication-spf-dkim-dmarc/';
 $canonical = 'https://www.example.com/learn/email-authentication-spf-dkim-dmarc/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Email Authentication: SPF, DKIM, and DMARC Explained","url":"https://www.example.com/learn/email-authentication-spf-dkim-dmarc/","description":"Learn how SPF, DKIM, and DMARC DNS records prevent email spoofing and phishing.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Email Authentication: SPF, DKIM, and DMARC Explained","url":"https://www.example.com/learn/email-authentication-spf-dkim-dmarc/","description":"Learn how SPF, DKIM, and DMARC DNS records prevent email spoofing and phishing.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

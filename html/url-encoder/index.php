@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'url-encoder';
 $current_slug = 'tools';
-$page_title = 'Free URL Encoder / Decoder — example.com';
+$page_title = 'Free URL Encoder / Decoder — sky-health-check';
 $page_desc = 'Encode and decode URLs, Base64 strings, and HTML entities instantly in your browser. Free, no signup, no data sent to any server.';
 $page_url = 'https://www.example.com/url-encoder/';
 $canonical = 'https://www.example.com/url-encoder/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free URL Encoder / Decoder","url":"https://www.example.com/url-encoder/","description":"Encode and decode URLs, Base64 strings, and HTML entities instantly in your browser. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free URL Encoder / Decoder","url":"https://www.example.com/url-encoder/","description":"Encode and decode URLs, Base64 strings, and HTML entities instantly in your browser. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

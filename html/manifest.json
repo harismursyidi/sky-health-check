@@ -1,6 +1,6 @@
 {
-  "name": "example.com",
-  "short_name": "example",
+  "name": "sky-health-check",
+  "short_name": "sky-health-check",
   "description": "Free Website Health Check plus network & security tools. SSL, DNS, WHOIS, IP geo, port scan, speed test.",
   "start_url": "https://www.example.com/",
   "display": "standalone",

@@ -2,8 +2,8 @@
 http_response_code(404);
 
 $current_slug = '';
-$page_title = 'Page Not Found — example.com';
-$page_desc = 'The page you requested does not exist on example.com.';
+$page_title = 'Page Not Found — sky-health-check';
+$page_desc = 'The page you requested does not exist on sky-health-check.';
 $page_url = 'https://www.example.com/404';
 $canonical = 'https://www.example.com/404';
 $noindex = true;

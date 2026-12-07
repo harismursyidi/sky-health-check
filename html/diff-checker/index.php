@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'diff-checker';
 $current_slug = 'tools';
-$page_title = 'Free Diff Checker — Compare Text Online — example.com';
+$page_title = 'Free Diff Checker — Compare Text Online — sky-health-check';
 $page_desc = 'Compare two texts side by side with a unified diff view. Find added, removed, and changed lines instantly in your browser. Free, no signup.';
 $page_url = 'https://www.example.com/diff-checker/';
 $canonical = 'https://www.example.com/diff-checker/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Diff Checker","url":"https://www.example.com/diff-checker/","description":"Compare two texts side by side with a unified diff view. Find added, removed, and changed lines instantly in your browser. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Diff Checker","url":"https://www.example.com/diff-checker/","description":"Compare two texts side by side with a unified diff view. Find added, removed, and changed lines instantly in your browser. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

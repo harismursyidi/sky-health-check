@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'reverse-ip';
 $current_slug = 'tools';
-$page_title = 'Free Reverse IP Lookup — example.com';
+$page_title = 'Free Reverse IP Lookup — sky-health-check';
 $page_desc = 'Reverse DNS lookup with hosting detection. Find out if an IP belongs to cloud or residential. Free.';
 $page_url = 'https://www.example.com/reverse-ip/';
 $canonical = 'https://www.example.com/reverse-ip/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Reverse IP Lookup","url":"https://www.example.com/reverse-ip/","description":"Reverse DNS lookup with hosting detection. Find out if an IP belongs to cloud or residential. Free.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Reverse IP Lookup","url":"https://www.example.com/reverse-ip/","description":"Reverse DNS lookup with hosting detection. Find out if an IP belongs to cloud or residential. Free.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'What is reverse IP / reverse DNS?', 'a' => 'Reverse DNS (PTR) maps an IP address back to a hostname. This tool looks up that PTR and adds hosting/ASN context. It does not list every website sharing a shared-hosting IP.'],
   ['q' => 'Why does mail care about PTR records?', 'a' => 'Many receivers expect outbound mail servers to have a sensible PTR that matches the SMTP hostname. Missing or generic PTR values commonly hurt deliverability.'],

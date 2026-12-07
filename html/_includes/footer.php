@@ -2,7 +2,7 @@
 <div class="footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <span class="footer-logo"><svg class="ico ico-logo" aria-hidden="true" focusable="false"><use href="#i-logo"/></svg> example.com</span>
+      <span class="footer-logo"><svg class="ico ico-logo" aria-hidden="true" focusable="false"><use href="#i-logo"/></svg> sky-health-check</span>
       <span class="footer-tagline">Free network and security tools. Health checks are not stored.</span>
     </div>
     <div class="footer-cols">
@@ -29,7 +29,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <?php echo date('Y'); ?> example.com — Health checks are not stored. A name map is kept for about two hours.</span>
+      <span>© <?php echo date('Y'); ?> sky-health-check — Health checks are not stored. A name map is kept for about two hours.</span>
       <span class="footer-made">Built by a developer who needed these tools.</span>
     </div>
   </div>
@@ -59,7 +59,7 @@ function renderRecent(){var container=document.getElementById('recentTools');if(
 container.style.display='';var html='<div class="recent-tools"><h3 class="recent-title">Recently Used</h3><div class="recent-list">';
 list.forEach(function(t){html+='<a href="'+t.href+'" class="recent-link">'+t.name+'</a>'});
 html+='</div></div>';container.innerHTML=html}
-if(typeof isToolPage!=='undefined'&&isToolPage){var slug=typeof activeToolSlug!=='undefined'?activeToolSlug:'';var name=document.title.replace(/ — example\.my$/,'');if(slug)addRecent(slug,name,location.pathname)}
+if(typeof isToolPage!=='undefined'&&isToolPage){var slug=typeof activeToolSlug!=='undefined'?activeToolSlug:'';var name=document.title.replace(/ — sky-health-check$/,'');if(slug)addRecent(slug,name,location.pathname)}
 if(document.getElementById('recentTools'))renderRecent()})();
 </script>
 <!-- Keyboard Shortcuts -->

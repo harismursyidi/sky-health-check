@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Understanding HTTP/3 and QUIC — example.com';
+$page_title = 'Understanding HTTP/3 and QUIC — sky-health-check';
 $page_desc = 'Learn how HTTP/3 and QUIC work, why they matter for web performance, how they differ from HTTP/2, and what it means for your website.';
 $page_url = 'https://www.example.com/learn/understanding-http3/';
 $canonical = 'https://www.example.com/learn/understanding-http3/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Understanding HTTP/3 and QUIC: The Future of Web Transport","url":"https://www.example.com/learn/understanding-http3/","description":"Learn how HTTP/3 and QUIC work and why they matter for web performance.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Understanding HTTP/3 and QUIC: The Future of Web Transport","url":"https://www.example.com/learn/understanding-http3/","description":"Learn how HTTP/3 and QUIC work and why they matter for web performance.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

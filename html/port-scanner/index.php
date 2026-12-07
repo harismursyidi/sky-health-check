@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'port-scanner';
 $current_slug = 'tools';
-$page_title = 'Website Reachability Check — example.com';
+$page_title = 'Website Reachability Check — sky-health-check';
 $page_desc = 'Check whether a website answers on HTTP and HTTPS. Does not scan SSH, databases, or other services.';
 $page_url = 'https://www.example.com/port-scanner/';
 $canonical = 'https://www.example.com/port-scanner/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Website Reachability Check","url":"https://www.example.com/port-scanner/","description":"Check whether a website answers on HTTP and HTTPS.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Website Reachability Check","url":"https://www.example.com/port-scanner/","description":"Check whether a website answers on HTTP and HTTPS.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

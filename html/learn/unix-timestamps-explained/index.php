@@ -1,11 +1,11 @@
 <?php
 $noindex = true;
 $current_slug = 'learn';
-$page_title = 'Unix Timestamps Explained — example.com';
+$page_title = 'Unix Timestamps Explained — sky-health-check';
 $page_desc = 'Learn what Unix timestamps are, how epoch time works, how to convert them to human-readable dates, timezone handling, and why they matter in computing.';
 $page_url = 'https://www.example.com/learn/unix-timestamps-explained/';
 $canonical = 'https://www.example.com/learn/unix-timestamps-explained/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Unix Timestamps Explained: Epoch Time and Conversion","url":"https://www.example.com/learn/unix-timestamps-explained/","description":"What Unix timestamps are, epoch time, conversion, timezone handling, and why they matter.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Unix Timestamps Explained: Epoch Time and Conversion","url":"https://www.example.com/learn/unix-timestamps-explained/","description":"What Unix timestamps are, epoch time, conversion, timezone handling, and why they matter.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

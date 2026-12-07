@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'robots-checker';
 $current_slug = 'tools';
-$page_title = 'Free robots.txt Checker — example.com';
+$page_title = 'Free robots.txt Checker — sky-health-check';
 $page_desc = 'Check and analyze any website\'s robots.txt file. Parse directives, detect SEO issues, and verify sitemap URLs. Free, instant results.';
 $page_url = 'https://www.example.com/robots-checker/';
 $canonical = 'https://www.example.com/robots-checker/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free robots.txt Checker","url":"https://www.example.com/robots-checker/","description":"Check and analyze any website\'s robots.txt file. Parse directives, detect SEO issues, and verify sitemap URLs. Free, instant results.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free robots.txt Checker","url":"https://www.example.com/robots-checker/","description":"Check and analyze any website\'s robots.txt file. Parse directives, detect SEO issues, and verify sitemap URLs. Free, instant results.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

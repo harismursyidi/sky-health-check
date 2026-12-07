@@ -3,11 +3,11 @@ require_once __DIR__ . '/_includes/tool-registry.php';
 $tool_count = skyai_tool_count($tool_categories);
 
 $current_slug = "";
-$page_title = 'Check a website — free health report — example.com';
+$page_title = 'Check a website — free health report — sky-health-check';
 $page_desc = "Enter a domain and get one free report on security, email, DNS, and speed. No account. {$tool_count} other tools if you already know what to look up.";
 $page_url = 'https://www.example.com/';
 $canonical = 'https://www.example.com/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebSite","name":"example.com","url":"https://www.example.com/","description":"Free website health check and network security tools. SSL, DNS, WHOIS, headers, speed tests. Real-time results, no signup.","potentialAction":{"@type":"SearchAction","target":"https://www.example.com/website-investigation/?domain={domain}","query-input":"required name=domain"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebSite","name":"sky-health-check","url":"https://www.example.com/","description":"Free website health check and network security tools. SSL, DNS, WHOIS, headers, speed tests. Real-time results, no signup.","potentialAction":{"@type":"SearchAction","target":"https://www.example.com/website-investigation/?domain={domain}","query-input":"required name=domain"}}';
 $faq_data = [
   ['q' => 'Can I check my whole website at once?', 'a' => 'Yes. Use the Website Health Check — enter any domain and get a free report covering SSL, DNS, email, security headers, speed, and more in about 5 seconds. No account needed.'],
   ['q' => 'Is this actually free?', 'a' => "Yes. All {$tool_count} tools, no account and no paid tier. Fair limits apply: about 20 requests a minute, and the same domain can be checked again after a short wait."],
@@ -119,12 +119,12 @@ $faq_data = [
     </div>
   </section>
 
-  <!-- Why example.com -->
+  <!-- Why sky-health-check -->
   <section class="section" style="padding-top:0">
     <div class="section-header">
       <h2 class="section-title">Why this site exists</h2>
       <p class="section-desc" style="max-width:720px">
-        Most online tool sites gate basic checks behind email capture, upsells, or confusing dashboards. example.com is the opposite: start with the free <a href="/website-investigation/" style="color:var(--cyan)">Website Health Check</a> for one plain-English report, then open individual diagnostics when you already know what broke. Every tool runs in real time — we do not store your queries. Alongside the tools, our <a href="/learn/" style="color:var(--cyan)">Learn</a> section publishes original guides on domain health, email authentication, HTTP security, and launch checklists so you can understand <em>why</em> a result matters, not just what it says.
+        Most online tool sites gate basic checks behind email capture, upsells, or confusing dashboards. sky-health-check is the opposite: start with the free <a href="/website-investigation/" style="color:var(--cyan)">Website Health Check</a> for one plain-English report, then open individual diagnostics when you already know what broke. Every tool runs in real time — we do not store your queries. Alongside the tools, our <a href="/learn/" style="color:var(--cyan)">Learn</a> section publishes original guides on domain health, email authentication, HTTP security, and launch checklists so you can understand <em>why</em> a result matters, not just what it says.
       </p>
     </div>
   </section>

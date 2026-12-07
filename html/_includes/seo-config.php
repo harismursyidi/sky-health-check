@@ -16,7 +16,7 @@ function skyai_canonical_url(?string $url): string
     if ($url === '' || $url === SKYAI_SITE_URL || $url === SKYAI_SITE_URL . '/') {
         return SKYAI_SITE_URL . '/';
     }
-    $url = preg_replace('#^https://example\.my#', SKYAI_SITE_URL, $url) ?? $url;
+    $url = preg_replace('#^https://sky-health-check#', SKYAI_SITE_URL, $url) ?? $url;
     if (!str_starts_with($url, SKYAI_SITE_URL)) {
         return $url;
     }

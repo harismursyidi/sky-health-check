@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Website Security Checklist — example.com';
+$page_title = 'Website Security Checklist — sky-health-check';
 $page_desc = 'A practical security checklist for website owners and developers — SSL, headers, DNS, authentication, backups, and monitoring.';
 $page_url = 'https://www.example.com/learn/website-security-checklist/';
 $canonical = 'https://www.example.com/learn/website-security-checklist/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Website Security Checklist: 15 Things to Audit","url":"https://www.example.com/learn/website-security-checklist/","description":"Practical security checklist for website owners and developers.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Website Security Checklist: 15 Things to Audit","url":"https://www.example.com/learn/website-security-checklist/","description":"Practical security checklist for website owners and developers.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

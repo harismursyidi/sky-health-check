@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/site-config.php';
 require_once __DIR__ . '/seo-config.php';
-$page_title = $page_title ?? 'Free Network & Security Tools — example.com';
+$page_title = $page_title ?? 'Free Network & Security Tools — sky-health-check';
 $page_desc = $page_desc ?? 'Free online network & security tools. SSL checker, DNS lookup, WHOIS, HTTP headers, IP geolocation, speed test, website reachability, reverse IP. No signup, no tracking.';
 $page_url = skyai_canonical_url($page_url ?? SKYAI_SITE_URL . '/');
 $canonical = skyai_canonical_url($canonical ?? $page_url);
@@ -39,7 +39,7 @@ if (!headers_sent() && empty($noindex)) {
   <meta property="og:description" content="<?php echo htmlspecialchars($page_desc); ?>" />
   <meta property="og:url" content="<?php echo htmlspecialchars($page_url); ?>" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="example.com" />
+  <meta property="og:site_name" content="sky-health-check" />
   <meta property="og:image" content="https://www.example.com/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -118,7 +118,7 @@ if (!function_exists('tool_icon')) {
 </svg>
 
 <nav class="nav"><div class="nav-inner">
-  <a href="/" class="nav-logo"><svg class="ico ico-logo" aria-hidden="true" focusable="false"><use href="#i-logo"/></svg> example.com</a>
+  <a href="/" class="nav-logo"><svg class="ico ico-logo" aria-hidden="true" focusable="false"><use href="#i-logo"/></svg> sky-health-check</a>
   <div class="nav-right">
     <div class="nav-links">
     <?php

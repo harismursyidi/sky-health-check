@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'How to Check Domain Health — example.com';
+$page_title = 'How to Check Domain Health — sky-health-check';
 $page_desc = 'A complete guide to auditing your domain — checking SSL, DNS, WHOIS, HTTP headers, and more to ensure your domain is healthy and secure.';
 $page_url = 'https://www.example.com/learn/how-to-check-domain-health/';
 $canonical = 'https://www.example.com/learn/how-to-check-domain-health/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How to Check Domain Health: Complete Audit Guide","url":"https://www.example.com/learn/how-to-check-domain-health/","description":"Complete guide to auditing domain health with free tools.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How to Check Domain Health: Complete Audit Guide","url":"https://www.example.com/learn/how-to-check-domain-health/","description":"Complete guide to auditing domain health with free tools.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

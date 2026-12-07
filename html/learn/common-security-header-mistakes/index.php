@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Common HTTP Security Header Mistakes and Fixes — example.com';
+$page_title = 'Common HTTP Security Header Mistakes and Fixes — sky-health-check';
 $page_desc = 'The most frequent HTTP security header mistakes — missing HSTS, weak CSP, duplicate headers, and misconfigured frame protection — plus practical fixes for each.';
 $page_url = 'https://www.example.com/learn/common-security-header-mistakes/';
 $canonical = 'https://www.example.com/learn/common-security-header-mistakes/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Common HTTP Security Header Mistakes and Fixes","url":"https://www.example.com/learn/common-security-header-mistakes/","description":"Frequent HTTP security header mistakes and how to fix them — HSTS, CSP, X-Frame-Options, and more.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Common HTTP Security Header Mistakes and Fixes","url":"https://www.example.com/learn/common-security-header-mistakes/","description":"Frequent HTTP security header mistakes and how to fix them — HSTS, CSP, X-Frame-Options, and more.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 <?php include '../../_includes/learn-article-styles.php'; ?>

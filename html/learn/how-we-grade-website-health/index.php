@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'How We Grade Website Health — example.com';
-$page_desc = 'Transparent methodology for the example.com Website Health Check: how we probe SSL, DNS, email, headers, and performance — and how severity is assigned without vanity scores.';
+$page_title = 'How We Grade Website Health — sky-health-check';
+$page_desc = 'Transparent methodology for the sky-health-check Website Health Check: how we probe SSL, DNS, email, headers, and performance — and how severity is assigned without vanity scores.';
 $page_url = 'https://www.example.com/learn/how-we-grade-website-health/';
 $canonical = 'https://www.example.com/learn/how-we-grade-website-health/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How We Grade Website Health","url":"https://www.example.com/learn/how-we-grade-website-health/","description":"Methodology behind the example.com Website Health Check severity levels and modules.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How We Grade Website Health","url":"https://www.example.com/learn/how-we-grade-website-health/","description":"Methodology behind the sky-health-check Website Health Check severity levels and modules.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 <?php include '../../_includes/learn-article-styles.php'; ?>
@@ -18,7 +18,7 @@ $jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"How We
   </div>
 
   <h1>How We Grade Website Health</h1>
-  <p class="intro">Most “site graders” hide a black-box score. The <a href="/website-investigation/">Website Health Check</a> on example.com is different on purpose: we run live probes, explain evidence in plain English, and rank issues by real-world impact — not by whether your stack matches someone else’s marketing checklist.</p>
+  <p class="intro">Most “site graders” hide a black-box score. The <a href="/website-investigation/">Website Health Check</a> on sky-health-check is different on purpose: we run live probes, explain evidence in plain English, and rank issues by real-world impact — not by whether your stack matches someone else’s marketing checklist.</p>
 
   <div class="learn-section">
     <h2>Design goals</h2>

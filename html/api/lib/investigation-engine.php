@@ -2,7 +2,7 @@
 /**
  * Generic Investigation Engine
  *
- * Type-agnostic orchestrator for example.com investigations.
+ * Type-agnostic orchestrator for sky-health-check investigations.
  * Handlers (sslCheck, dnsLookup, etc.) live in index.php and are called directly.
  * Type definitions live in lib/types/<type>.php.
  * Rule evaluation lives in investigation-rules.php (loaded when present).

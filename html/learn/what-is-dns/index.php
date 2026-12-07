@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'What Is DNS? — example.com';
+$page_title = 'What Is DNS? — sky-health-check';
 $page_desc = 'Understand the Domain Name System — how DNS resolution works, common record types (A, AAAA, MX, CNAME, TXT, NS), and why DNS is critical for the internet.';
 $page_url = 'https://www.example.com/learn/what-is-dns/';
 $canonical = 'https://www.example.com/learn/what-is-dns/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is DNS? How Domain Name Resolution Works","url":"https://www.example.com/learn/what-is-dns/","description":"Understand the Domain Name System and how DNS resolution works.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is DNS? How Domain Name Resolution Works","url":"https://www.example.com/learn/what-is-dns/","description":"Understand the Domain Name System and how DNS resolution works.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

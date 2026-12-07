@@ -52,8 +52,8 @@ function shareResult(){
   var val=input?input.value.trim():'';
   var toolName=<?php echo json_encode($share_tool_name); ?>;
   var text=val
-    ?'Check out my '+toolName+' results for '+val+' on example.com'
-    :'Check out example.com '+toolName+' tool';
+    ?'Check out my '+toolName+' results for '+val+' on sky-health-check'
+    :'Check out sky-health-check '+toolName+' tool';
   var url=location.href;
 
   if(navigator.share){

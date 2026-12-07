@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'whois-lookup';
 $current_slug = 'tools';
-$page_title = 'WHOIS Lookup — Who Registered This Domain? — example.com';
+$page_title = 'WHOIS Lookup — Who Registered This Domain? — sky-health-check';
 $page_desc = 'Free WHOIS lookup: registrar, creation and expiry dates, nameservers, and domain status. Enter any domain. No signup.';
 $page_url = 'https://www.example.com/whois-lookup/';
 $canonical = 'https://www.example.com/whois-lookup/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free WHOIS Lookup Tool","url":"https://www.example.com/whois-lookup/","description":"Look up domain registration details — registrar, creation date, expiry, name servers, DNSSEC. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free WHOIS Lookup Tool","url":"https://www.example.com/whois-lookup/","description":"Look up domain registration details — registrar, creation date, expiry, name servers, DNSSEC. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'How do I look up who owns a domain?', 'a' => 'Enter the domain in the WHOIS lookup above and click Lookup. You get registrar, creation and expiry dates, nameservers, and status codes when the registry publishes them. Personal owner names are often redacted (GDPR).'],
   ['q' => 'What is a WHOIS lookup?', 'a' => 'WHOIS is a public database of domain registration details — registrar, creation and expiry dates, nameservers, and status codes. Use it to verify ownership timelines or investigate suspicious domains.'],

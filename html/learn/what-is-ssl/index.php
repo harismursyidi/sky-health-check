@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'What Is SSL? — example.com';
+$page_title = 'What Is SSL? — sky-health-check';
 $page_desc = 'Learn what SSL/TLS certificates are, how HTTPS encryption works, and why every website needs an SSL certificate for security and trust.';
 $page_url = 'https://www.example.com/learn/what-is-ssl/';
 $canonical = 'https://www.example.com/learn/what-is-ssl/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is SSL? How HTTPS Encryption Works","url":"https://www.example.com/learn/what-is-ssl/","description":"Learn what SSL/TLS certificates are and why every website needs HTTPS.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is SSL? How HTTPS Encryption Works","url":"https://www.example.com/learn/what-is-ssl/","description":"Learn what SSL/TLS certificates are and why every website needs HTTPS.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

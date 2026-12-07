@@ -1,11 +1,11 @@
 <?php
 $noindex = true;
 $current_slug = 'learn';
-$page_title = 'What Is JSON? — example.com';
+$page_title = 'What Is JSON? — sky-health-check';
 $page_desc = 'Learn what JSON is, its syntax rules, supported data types, validation methods, common use cases, and how it compares to XML and YAML.';
 $page_url = 'https://www.example.com/learn/what-is-json/';
 $canonical = 'https://www.example.com/learn/what-is-json/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is JSON? Syntax, Data Types, and Use Cases","url":"https://www.example.com/learn/what-is-json/","description":"What JSON is, its syntax, data types, validation, and comparison with XML and YAML.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is JSON? Syntax, Data Types, and Use Cases","url":"https://www.example.com/learn/what-is-json/","description":"What JSON is, its syntax, data types, validation, and comparison with XML and YAML.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

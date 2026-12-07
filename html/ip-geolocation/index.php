@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'ip-geolocation';
 $current_slug = 'tools';
-$page_title = 'Free IP Geolocation Tool — example.com';
+$page_title = 'Free IP Geolocation Tool — sky-health-check';
 $page_desc = 'Find location, ISP, ASN, timezone of any IP address. Free, instant, no signup required.';
 $page_url = 'https://www.example.com/ip-geolocation/';
 $canonical = 'https://www.example.com/ip-geolocation/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free IP Geolocation Tool","url":"https://www.example.com/ip-geolocation/","description":"Find location, ISP, ASN, timezone of any IP address. Free, instant, no signup required.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free IP Geolocation Tool","url":"https://www.example.com/ip-geolocation/","description":"Find location, ISP, ASN, timezone of any IP address. Free, instant, no signup required.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

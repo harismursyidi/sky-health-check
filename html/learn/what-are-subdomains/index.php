@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'What Are Subdomains? — example.com';
+$page_title = 'What Are Subdomains? — sky-health-check';
 $page_desc = 'Learn what subdomains are, how they work, common types, security risks of forgotten subdomains, and how to discover all subdomains for any domain.';
 $page_url = 'https://www.example.com/learn/what-are-subdomains/';
 $canonical = 'https://www.example.com/learn/what-are-subdomains/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Are Subdomains? Types, Uses, and Security Risks","url":"https://www.example.com/learn/what-are-subdomains/","description":"Learn about subdomains, their types, uses, and security implications.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Are Subdomains? Types, Uses, and Security Risks","url":"https://www.example.com/learn/what-are-subdomains/","description":"Learn about subdomains, their types, uses, and security implications.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

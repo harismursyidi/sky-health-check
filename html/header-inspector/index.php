@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'header-inspector';
 $current_slug = 'tools';
-$page_title = 'Free HTTP Header Inspector — example.com';
+$page_title = 'Free HTTP Header Inspector — sky-health-check';
 $page_desc = 'See every HTTP response header and a letter grade for the security ones. Free, instant, no signup.';
 $page_url = 'https://www.example.com/header-inspector/';
 $canonical = 'https://www.example.com/header-inspector/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free HTTP Header Inspector","url":"https://www.example.com/header-inspector/","description":"Analyze HTTP response headers and security posture. Get a security header score based on CSP, HSTS, and more. Free, instant.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free HTTP Header Inspector","url":"https://www.example.com/header-inspector/","description":"Analyze HTTP response headers and security posture. Get a security header score based on CSP, HSTS, and more. Free, instant.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'What HTTP headers should I check?', 'a' => 'Start with Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy. These protect against XSS, clickjacking, and protocol downgrade attacks.'],
   ['q' => 'Where did the Security Headers grade go?', 'a' => 'It is on this page. You get the letter grade and the fix for each header, then the full raw response underneath. Old links to the separate grader open here.'],

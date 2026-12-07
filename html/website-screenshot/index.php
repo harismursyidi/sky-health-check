@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'website-screenshot';
 $current_slug = 'tools';
-$page_title = 'Website Screenshot Tool — example.com';
+$page_title = 'Website Screenshot Tool — sky-health-check';
 $page_desc = 'Take a screenshot of any website instantly. See how sites look on different devices. Free, no signup, no tracking.';
 $page_url = 'https://www.example.com/website-screenshot/';
 $canonical = 'https://www.example.com/website-screenshot/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Website Screenshot Tool","url":"https://www.example.com/website-screenshot/","description":"Take a screenshot of any website instantly. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Website Screenshot Tool","url":"https://www.example.com/website-screenshot/","description":"Take a screenshot of any website instantly. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

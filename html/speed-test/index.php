@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'speed-test';
 $current_slug = 'tools';
-$page_title = 'Free Website Speed Test — example.com';
+$page_title = 'Free Website Speed Test — sky-health-check';
 $page_desc = 'Measure TTFB, page load time, and size for any URL. Get a performance rating instantly. Free, no signup.';
 $page_url = 'https://www.example.com/speed-test/';
 $canonical = 'https://www.example.com/speed-test/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Website Speed Test","url":"https://www.example.com/speed-test/","description":"Measure TTFB, page load time, and size for any URL. Get a performance rating instantly. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Website Speed Test","url":"https://www.example.com/speed-test/","description":"Measure TTFB, page load time, and size for any URL. Get a performance rating instantly. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

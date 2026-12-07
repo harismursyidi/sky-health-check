@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'ping-test';
 $current_slug = 'tools';
-$page_title = 'Free Ping Test / Latency Checker — example.com';
+$page_title = 'Free Ping Test / Latency Checker — sky-health-check';
 $page_desc = 'Measure network latency and round-trip time to any IP or domain. Check server response time from multiple locations. Free, no signup.';
 $page_url = 'https://www.example.com/ping-test/';
 $canonical = 'https://www.example.com/ping-test/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Ping Test Tool","url":"https://www.example.com/ping-test/","description":"Measure network latency and round-trip time to any IP or domain. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Ping Test Tool","url":"https://www.example.com/ping-test/","description":"Measure network latency and round-trip time to any IP or domain. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

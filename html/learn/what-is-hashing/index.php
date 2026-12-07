@@ -1,11 +1,11 @@
 <?php
 $noindex = true;
 $current_slug = 'learn';
-$page_title = 'What Is Hashing? — example.com';
+$page_title = 'What Is Hashing? — sky-health-check';
 $page_desc = 'Learn what hashing is, how one-way hash functions like SHA-256 work, why passwords are hashed, salting, collision resistance, and common use cases.';
 $page_url = 'https://www.example.com/learn/what-is-hashing/';
 $canonical = 'https://www.example.com/learn/what-is-hashing/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is Hashing? One-Way Functions, Salting, and Collision Resistance","url":"https://www.example.com/learn/what-is-hashing/","description":"Learn what hashing is and why it matters for security, passwords, and data integrity.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is Hashing? One-Way Functions, Salting, and Collision Resistance","url":"https://www.example.com/learn/what-is-hashing/","description":"Learn what hashing is and why it matters for security, passwords, and data integrity.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

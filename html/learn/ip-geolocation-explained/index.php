@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'IP Geolocation Explained — example.com';
+$page_title = 'IP Geolocation Explained — sky-health-check';
 $page_desc = 'How IP geolocation works, how accurate it is, what data it reveals, and legitimate use cases for IP location lookup.';
 $page_url = 'https://www.example.com/learn/ip-geolocation-explained/';
 $canonical = 'https://www.example.com/learn/ip-geolocation-explained/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"IP Geolocation Explained: How It Works and Accuracy","url":"https://www.example.com/learn/ip-geolocation-explained/","description":"How IP geolocation works and how accurate it is.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"IP Geolocation Explained: How It Works and Accuracy","url":"https://www.example.com/learn/ip-geolocation-explained/","description":"How IP geolocation works and how accurate it is.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

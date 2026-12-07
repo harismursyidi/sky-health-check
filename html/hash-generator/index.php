@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'hash-generator';
 $current_slug = 'tools';
-$page_title = 'Free Hash Generator — MD5, SHA-1, SHA-256, SHA-512 — example.com';
+$page_title = 'Free Hash Generator — MD5, SHA-1, SHA-256, SHA-512 — sky-health-check';
 $page_desc = 'Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from any text instantly in your browser. Free, no signup, no data sent to any server.';
 $page_url = 'https://www.example.com/hash-generator/';
 $canonical = 'https://www.example.com/hash-generator/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Hash Generator","url":"https://www.example.com/hash-generator/","description":"Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from any text instantly in your browser. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Hash Generator","url":"https://www.example.com/hash-generator/","description":"Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from any text instantly in your browser. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

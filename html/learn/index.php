@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Learn — example.com';
+$page_title = 'Learn — sky-health-check';
 $page_desc = 'Guides and tutorials on SSL, DNS, HTTP headers, website reachability, IP geolocation, subdomains, dark web monitoring, and website security. Written by developers, for developers.';
 $page_url = 'https://www.example.com/learn/';
 $canonical = 'https://www.example.com/learn/';
-$jsonld = '{"@context":"https://schema.org","@type":"CollectionPage","name":"Learn — example.com","url":"https://www.example.com/learn/","description":"Guides and tutorials on network security topics.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"CollectionPage","name":"Learn — sky-health-check","url":"https://www.example.com/learn/","description":"Guides and tutorials on network security topics.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../_includes/head.php'; ?>
 

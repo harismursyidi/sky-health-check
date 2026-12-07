@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'password-strength';
 $current_slug = 'tools';
-$page_title = 'Free Password Strength Checker — example.com';
+$page_title = 'Free Password Strength Checker — sky-health-check';
 $page_desc = 'Check password strength in real time with entropy analysis, pattern detection, and crack-time estimation. Runs entirely in your browser — no data sent to any server.';
 $page_url = 'https://www.example.com/password-strength/';
 $canonical = 'https://www.example.com/password-strength/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Password Strength Checker","url":"https://www.example.com/password-strength/","description":"Check password strength in real time with entropy analysis, pattern detection, and crack-time estimation. Free, no signup, no data sent.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Password Strength Checker","url":"https://www.example.com/password-strength/","description":"Check password strength in real time with entropy analysis, pattern detection, and crack-time estimation. Free, no signup, no data sent.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

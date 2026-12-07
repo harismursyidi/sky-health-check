@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'traceroute';
 $current_slug = 'tools';
-$page_title = 'Free Traceroute — Network Path Visualizer — example.com';
+$page_title = 'Free Traceroute — Network Path Visualizer — sky-health-check';
 $page_desc = 'Trace the network path to any host — hop by hop with latency and DNS info. Visualize routing, identify bottlenecks, and troubleshoot connectivity. Free, no signup.';
 $page_url = 'https://www.example.com/traceroute/';
 $canonical = 'https://www.example.com/traceroute/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Traceroute Tool","url":"https://www.example.com/traceroute/","description":"Trace the network path to any host — hop by hop with latency and DNS info. Visualize routing, identify bottlenecks, and troubleshoot connectivity. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Traceroute Tool","url":"https://www.example.com/traceroute/","description":"Trace the network path to any host — hop by hop with latency and DNS info. Visualize routing, identify bottlenecks, and troubleshoot connectivity. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

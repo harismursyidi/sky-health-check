@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'regex-tester';
 $current_slug = 'tools';
-$page_title = 'Free Regex Tester — Test Regular Expressions Instantly — example.com';
+$page_title = 'Free Regex Tester — Test Regular Expressions Instantly — sky-health-check';
 $page_desc = 'Test and debug regular expressions in real-time with match highlighting, capture groups, and cheat sheet. Free, runs entirely in your browser.';
 $page_url = 'https://www.example.com/regex-tester/';
 $canonical = 'https://www.example.com/regex-tester/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Regex Tester","url":"https://www.example.com/regex-tester/","description":"Test and debug regular expressions in real-time with match highlighting, capture groups, and cheat sheet. Free, runs entirely in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Regex Tester","url":"https://www.example.com/regex-tester/","description":"Test and debug regular expressions in real-time with match highlighting, capture groups, and cheat sheet. Free, runs entirely in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

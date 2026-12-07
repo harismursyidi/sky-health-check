@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'surface-map';
 $current_slug = 'tools';
-$page_title = 'Public Name Map — example.com';
+$page_title = 'Public Name Map — sky-health-check';
 $page_desc = 'List the public names under a domain and the addresses they use. Not a health report.';
 $page_url = 'https://www.example.com/surface-map/';
 $canonical = 'https://www.example.com/surface-map/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Public Name Map","url":"https://www.example.com/surface-map/","description":"List the public names under a domain and the addresses they use.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Public Name Map","url":"https://www.example.com/surface-map/","description":"List the public names under a domain and the addresses they use.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'How is this different from the health check?', 'a' => 'The health check judges a website and writes a report. This page only lists public names and the addresses they use.'],
   ['q' => 'Where do the names come from?', 'a' => 'From the live certificate and public certificate logs, plus the domain itself. A name can appear in a certificate and still have no address.'],

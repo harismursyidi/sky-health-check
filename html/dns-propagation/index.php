@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'dns-propagation';
 $current_slug = 'tools';
-$page_title = 'DNS Propagation Checker — Is My DNS Change Live? — example.com';
+$page_title = 'DNS Propagation Checker — Is My DNS Change Live? — sky-health-check';
 $page_desc = 'Free DNS propagation checker. Compare A, AAAA, MX, TXT, CNAME, and NS records at Google, Cloudflare, Quad9, and OpenDNS. See if a DNS change has propagated.';
 $page_url = 'https://www.example.com/dns-propagation/';
 $canonical = 'https://www.example.com/dns-propagation/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free DNS Propagation Checker","url":"https://www.example.com/dns-propagation/","description":"Check DNS propagation across multiple global DNS servers. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free DNS Propagation Checker","url":"https://www.example.com/dns-propagation/","description":"Check DNS propagation across multiple global DNS servers. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

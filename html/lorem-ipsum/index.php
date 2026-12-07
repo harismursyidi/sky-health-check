@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'lorem-ipsum';
 $current_slug = 'tools';
-$page_title = 'Free Lorem Ipsum Generator — example.com';
+$page_title = 'Free Lorem Ipsum Generator — sky-health-check';
 $page_desc = 'Generate Lorem Ipsum placeholder text — paragraphs, sentences, or words. Free, no signup, runs entirely in your browser.';
 $page_url = 'https://www.example.com/lorem-ipsum/';
 $canonical = 'https://www.example.com/lorem-ipsum/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Lorem Ipsum Generator","url":"https://www.example.com/lorem-ipsum/","description":"Generate Lorem Ipsum placeholder text instantly. Free, no signup, runs entirely in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Lorem Ipsum Generator","url":"https://www.example.com/lorem-ipsum/","description":"Generate Lorem Ipsum placeholder text instantly. Free, no signup, runs entirely in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

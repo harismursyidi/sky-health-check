@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'What Is WHOIS? Domain Registration Explained — example.com';
+$page_title = 'What Is WHOIS? Domain Registration Explained — sky-health-check';
 $page_desc = 'Understand WHOIS records, what data they contain, how domain registration works, WHOIS privacy, and how to look up domain ownership information.';
 $page_url = 'https://www.example.com/learn/what-is-whois/';
 $canonical = 'https://www.example.com/learn/what-is-whois/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is WHOIS? Domain Registration Explained","url":"https://www.example.com/learn/what-is-whois/","description":"Understand WHOIS records, domain registration, WHOIS privacy, and how to look up domain ownership.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"What Is WHOIS? Domain Registration Explained","url":"https://www.example.com/learn/what-is-whois/","description":"Understand WHOIS records, domain registration, WHOIS privacy, and how to look up domain ownership.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

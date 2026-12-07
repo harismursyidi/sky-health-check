@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'timestamp-converter';
 $current_slug = 'tools';
-$page_title = 'Free Unix Timestamp Converter — example.com';
+$page_title = 'Free Unix Timestamp Converter — sky-health-check';
 $page_desc = 'Convert Unix timestamps to human-readable dates and vice versa. Live clock, multiple timezones, ISO 8601, RFC 2822. Free, runs entirely in your browser.';
 $page_url = 'https://www.example.com/timestamp-converter/';
 $canonical = 'https://www.example.com/timestamp-converter/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Unix Timestamp Converter","url":"https://www.example.com/timestamp-converter/","description":"Convert Unix timestamps to human-readable dates and vice versa. Live clock, multiple timezones, ISO 8601, RFC 2822. Free, runs entirely in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Unix Timestamp Converter","url":"https://www.example.com/timestamp-converter/","description":"Convert Unix timestamps to human-readable dates and vice versa. Live clock, multiple timezones, ISO 8601, RFC 2822. Free, runs entirely in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

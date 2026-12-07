@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'jwt-decoder';
 $current_slug = 'tools';
-$page_title = 'Free JWT Decoder — Decode JSON Web Tokens — example.com';
+$page_title = 'Free JWT Decoder — Decode JSON Web Tokens — sky-health-check';
 $page_desc = 'Decode and inspect JWT (JSON Web Token) tokens instantly in your browser. View header, payload, and signature with claim highlighting. Free, no data sent to any server.';
 $page_url = 'https://www.example.com/jwt-decoder/';
 $canonical = 'https://www.example.com/jwt-decoder/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free JWT Decoder","url":"https://www.example.com/jwt-decoder/","description":"Decode and inspect JWT tokens instantly. View header, payload, and signature with claim highlighting. Free, no data sent to any server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free JWT Decoder","url":"https://www.example.com/jwt-decoder/","description":"Decode and inspect JWT tokens instantly. View header, payload, and signature with claim highlighting. Free, no data sent to any server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'dns-lookup';
 $current_slug = 'tools';
-$page_title = 'Free DNS Lookup — A, MX, TXT Records — example.com';
+$page_title = 'Free DNS Lookup — A, MX, TXT Records — sky-health-check';
 $page_desc = 'Free DNS lookup for any domain. Query A, AAAA, MX, TXT, CNAME, and NS records from authoritative servers. Instant results, no signup.';
 $page_url = 'https://www.example.com/dns-lookup/';
 $canonical = 'https://www.example.com/dns-lookup/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free DNS Lookup Tool","url":"https://www.example.com/dns-lookup/","description":"Query DNS records for any domain — A, AAAA, MX, TXT, CNAME, NS. Real-time results from authoritative servers. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free DNS Lookup Tool","url":"https://www.example.com/dns-lookup/","description":"Query DNS records for any domain — A, AAAA, MX, TXT, CNAME, NS. Real-time results from authoritative servers. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'What DNS record types can I look up?', 'a' => 'This tool queries A (IPv4), AAAA (IPv6), MX (mail), TXT, CNAME, and NS (nameserver) records for any domain in real time.'],
   ['q' => 'Why are my DNS records not showing?', 'a' => 'The domain may not have that record type configured, or DNS changes may still be propagating. Try our <a href="/dns-propagation/">DNS Propagation Checker</a> to see if updates have reached global resolvers.'],

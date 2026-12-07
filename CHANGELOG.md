@@ -1,35 +1,30 @@
 # Changelog
 
-All notable changes to `sky-health-check` are documented here.
+What changed in each version, newest first.
 
----
-
-## [2.1.0] — 2026-12-06
+## 2.1.0 (2026-12-06)
 
 ### Added
-- **Real TLS certificate & cryptographic validation** — CA chain trust, RFC 6125 wildcard/SAN hostname matching, live TLS protocol version (`TLS 1.3` / `TLS 1.2` vs obsolete `TLS 1.0`/`1.1`), SHA-1 signature detection, and automatic `www` companion consistency check.
-- **HTTPS RDAP fallback & Registrar Transfer Lock** — falls back to RFC 9083 RDAP when port-43 WHOIS is unavailable, resolves subdomain inputs to their registrable root, and checks `clientTransferProhibited` status.
-- **Deep passive DNS & email hygiene** — DNSSEC (`DS` + `DNSKEY` verification), `CAA` record check, duplicate `v=spf1` detection, top-level + nested `include:` SPF DNS-lookup counter (10-lookup RFC 7208 limit), deprecated `ptr` warning, DMARC `rua=` reporting check, `Null MX` (`RFC 7505`), `MTA-STS`, `TLS-RPT`, `BIMI`, and dangling MX / subdomain CNAME takeover detection.
-- **Browser & web hygiene** — `Permissions-Policy`, `Set-Cookie` hardening flags (`Secure`, `HttpOnly`, `SameSite`), `/.well-known/security.txt`, HTTP → HTTPS redirect check, and verbose software version disclosure detection.
-- **Expanded 30-concept Security Intelligence Engine (SIE)** — plain-English explanations, numbered step-by-step action guides, context-tailored copyable config/DNS snippets, interactive checklist, and 1-click Markdown export.
-- **CLI runner** — `php scripts/check-domain.php <domain> [--full] [--json]` for terminal and CI checks.
+- **Real certificate checks.** The tool now verifies the full certificate chain and the hostname match (wildcards included), reports the TLS version that was actually negotiated, flags TLS 1.0 and 1.1 and SHA-1 signatures, and checks that the `www` version of the domain also works.
+- **RDAP fallback and transfer lock.** If WHOIS is not available, the tool falls back to RDAP. It also handles subdomains by looking up their registered domain, and reports whether the registrar transfer lock is on.
+- **More DNS and email checks.** DNSSEC (keys and DS record), CAA records, duplicate SPF records, the SPF limit of 10 DNS lookups, the old SPF `ptr` mechanism, DMARC reporting addresses, Null MX, MTA-STS, TLS-RPT and BIMI. It also looks for mail hosts and subdomains that point at something that no longer exists.
+- **More browser checks.** Permissions-Policy, cookie flags (`Secure`, `HttpOnly`, `SameSite`), `security.txt`, the HTTP to HTTPS redirect, and version numbers leaking through response headers.
+- **30 explanation entries.** Each finding now has a plain-English explanation, numbered steps, snippets you can copy, a tick-off checklist and a one-click Markdown export.
+- **Command line runner.** `php scripts/check-domain.php <domain> [--full] [--json]`. It exits with `2` on a critical result, so it works in CI.
 
 ### Fixed
-- Dual-stack IPv4 socket/HTTP routing with SNI on hosts without outbound IPv6 routes.
-- Consolidated HTTPS header and cookie inspection into a single request.
-- PHP 8.5 compatibility (removed deprecated `curl_close` / `$http_response_header` usage).
+- Checks on servers with no outbound IPv6 now fall back to IPv4 properly, including the SNI name.
+- Headers and cookies are read from one request instead of two.
+- Works on PHP 8.5 (removed the deprecated `curl_close` and `$http_response_header` calls).
+- Domain lookups no longer stall for around 30 seconds on some computers. DNS answers that the system resolver is slow to return are now fetched over DNS over HTTPS first.
 
----
-
-## [2.0.0] — 2026-07-03
+## 2.0.0 (2026-07-03)
 
 ### Added
-- **Security Intelligence Engine (SIE)** — deterministic offline reasoning engine (`inference`, `context`, `confidence`, `explanation`, `recommendation`, and `report-composer` layers) with zero external AI calls.
-- **Consultant-style Website Health Check UI** — executive summary, security domains grid, priority vs other findings, reasoning chain disclosure, and structured technical evidence.
-- **Public Name Map (`/surface-map/`)** — asynchronous public hostname discovery combining DNS lookups and Certificate Transparency logs with automatic 2-hour TTL cleanup.
+- **Explanation engine.** A rules engine that works offline and makes no AI or API calls. It groups related findings, picks the advice for the detected stack and builds the report.
+- **New report page.** An overall verdict, a grid of security areas, priority issues separated from the rest, and the evidence behind each finding.
+- **Public Name Map.** Lists a domain's public hostnames using DNS and certificate transparency logs. Results are deleted after about two hours.
 
----
+## 1.1.0
 
-## [1.1.0] — Initial Suite
-
-- Unified zero-build PHP 8.2 + Nginx Docker stack for DNS, SSL, WHOIS, HTTP headers, MX/SPF/DKIM/DMARC, speed, reachability, and developer utilities.
+First version. A PHP 8.2 and Nginx Docker setup with DNS, SSL, WHOIS, HTTP header, MX/SPF/DKIM/DMARC, speed and reachability tools, plus a set of small developer utilities.

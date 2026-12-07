@@ -2,11 +2,11 @@
 $is_tool_page = true;
 $active_tool = 'mx-validator';
 $current_slug = 'tools';
-$page_title = 'Free MX Validator — example.com';
+$page_title = 'Free MX Validator — sky-health-check';
 $page_desc = 'Check MX records, SPF, DKIM, and DMARC for any domain. Verify email deliverability and security in seconds. Free, no signup.';
 $page_url = 'https://www.example.com/mx-validator/';
 $canonical = 'https://www.example.com/mx-validator/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free MX Validator","url":"https://www.example.com/mx-validator/","description":"Check MX records, SPF, DKIM, and DMARC for any domain. Verify email deliverability and security in seconds. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free MX Validator","url":"https://www.example.com/mx-validator/","description":"Check MX records, SPF, DKIM, and DMARC for any domain. Verify email deliverability and security in seconds. Free, no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [

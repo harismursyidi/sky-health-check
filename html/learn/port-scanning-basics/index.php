@@ -1,10 +1,10 @@
 <?php
 $current_slug = 'learn';
-$page_title = 'Website Reachability — example.com';
+$page_title = 'Website Reachability — sky-health-check';
 $page_desc = 'What HTTP and HTTPS ports are, and how to check that a website answers without probing other services.';
 $page_url = 'https://www.example.com/learn/port-scanning-basics/';
 $canonical = 'https://www.example.com/learn/port-scanning-basics/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Website Reachability","url":"https://www.example.com/learn/port-scanning-basics/","description":"What HTTP and HTTPS ports are, and how to check that a website answers.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Website Reachability","url":"https://www.example.com/learn/port-scanning-basics/","description":"What HTTP and HTTPS ports are, and how to check that a website answers.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

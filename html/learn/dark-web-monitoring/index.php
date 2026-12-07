@@ -1,11 +1,11 @@
 <?php
 $noindex = true;
 $current_slug = 'learn';
-$page_title = 'Dark Web Monitoring Explained — example.com';
+$page_title = 'Dark Web Monitoring Explained — sky-health-check';
 $page_desc = 'What dark web monitoring is, how stolen data ends up on the dark web, and why organizations monitor the dark web for data breaches and credential leaks.';
 $page_url = 'https://www.example.com/learn/dark-web-monitoring/';
 $canonical = 'https://www.example.com/learn/dark-web-monitoring/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Dark Web Monitoring: How It Protects Your Organization","url":"https://www.example.com/learn/dark-web-monitoring/","description":"What dark web monitoring is and why it matters for security.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Dark Web Monitoring: How It Protects Your Organization","url":"https://www.example.com/learn/dark-web-monitoring/","description":"What dark web monitoring is and why it matters for security.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'http-status-codes';
 $current_slug = 'tools';
-$page_title = 'HTTP Status Code Reference — example.com';
+$page_title = 'HTTP Status Code Reference — sky-health-check';
 $page_desc = 'Quick reference for commonly used HTTP status codes. 1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error. Free lookup tool.';
 $page_url = 'https://www.example.com/http-status-codes/';
 $canonical = 'https://www.example.com/http-status-codes/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"HTTP Status Code Reference","url":"https://www.example.com/http-status-codes/","description":"Quick reference for all HTTP status codes. Free, instant lookup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"HTTP Status Code Reference","url":"https://www.example.com/http-status-codes/","description":"Quick reference for all HTTP status codes. Free, instant lookup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../_includes/head.php'; ?>
 

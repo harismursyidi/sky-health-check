@@ -3,11 +3,11 @@ $noindex = true;
 $is_tool_page = true;
 $active_tool = 'json-formatter';
 $current_slug = 'tools';
-$page_title = 'Free JSON Formatter & Validator — example.com';
+$page_title = 'Free JSON Formatter & Validator — sky-health-check';
 $page_desc = 'Format, validate, and minify JSON in your browser instantly. Syntax highlighting, error detection, and stats. Free, no signup, no data sent to any server.';
 $page_url = 'https://www.example.com/json-formatter/';
 $canonical = 'https://www.example.com/json-formatter/';
-$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free JSON Formatter & Validator","url":"https://www.example.com/json-formatter/","description":"Format, validate, and minify JSON in your browser instantly. Free, no signup, no data sent to any server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free JSON Formatter & Validator","url":"https://www.example.com/json-formatter/","description":"Format, validate, and minify JSON in your browser instantly. Free, no signup, no data sent to any server.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php
 $faq_data = [
@@ -216,7 +216,7 @@ function clearAll(){
 
 function loadSample(){
   const sample={
-    "name": "example.com",
+    "name": "sky-health-check",
     "version": "2.0.0",
     "description": "Free online tools for developers",
     "features": [

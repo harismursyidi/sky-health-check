@@ -1,11 +1,11 @@
 <?php
 $noindex = true;
 $current_slug = 'learn';
-$page_title = 'Website Screenshot Tools Explained — example.com';
+$page_title = 'Website Screenshot Tools Explained — sky-health-check';
 $page_desc = 'How website screenshot tools work, why they matter for monitoring, design QA, archiving, and security — and how to take screenshots of any website for free.';
 $page_url = 'https://www.example.com/learn/understanding-website-screenshot-tools/';
 $canonical = 'https://www.example.com/learn/understanding-website-screenshot-tools/';
-$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Website Screenshot Tools: How They Work and Why They Matter","url":"https://www.example.com/learn/understanding-website-screenshot-tools/","description":"How website screenshot tools work and their use cases.","publisher":{"@type":"Organization","name":"example.com","url":"https://www.example.com"}}';
+$jsonld = '{"@context":"https://schema.org","@type":"Article","headline":"Website Screenshot Tools: How They Work and Why They Matter","url":"https://www.example.com/learn/understanding-website-screenshot-tools/","description":"How website screenshot tools work and their use cases.","publisher":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 ?>
 <?php include '../../_includes/head.php'; ?>
 

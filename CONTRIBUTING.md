@@ -43,6 +43,7 @@ php tests/sie/check-integrity.php
 php tests/sie/run.php
 php tests/sie/integration.php
 php tests/surface-map-test.php
+php tests/client-ip-test.php
 ```
 
 If you changed a check, try it on a few real domains with the command line runner:

@@ -2,6 +2,13 @@
 
 What changed in each version, newest first.
 
+## Unreleased
+
+### Fixed
+- Visitors could fake `CF-Connecting-IP` or `X-Forwarded-For` to get around the rate limit when PHP was reached directly (for example with `php -S`). Forwarded headers are now only read when the request comes through a proxy listed in `SKYAI_TRUSTED_PROXIES`. The Docker setup was not affected, because nginx does not pass those headers to PHP.
+
+---
+
 ## 2.1.0 (2026-12-06)
 
 ### Added

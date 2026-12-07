@@ -183,13 +183,14 @@ Everything works with the defaults on localhost. When you put it on a real domai
 | `SKYAI_CONTACT_EMAIL` | Shown in the footer as the contact link. |
 | `SKYAI_LEGAL_EMAIL` | Shown on the Terms page. |
 | `SKYAI_PRIVACY_EMAIL` | Shown on the Privacy Policy page. |
+| `SKYAI_TRUSTED_PROXIES` | Comma-separated IPs or CIDR ranges of proxies that connect to PHP directly. Leave empty for the Docker setup. |
 
 ## Putting it on the internet
 
 A few things to do before you share your copy with other people:
 
 - **Add HTTPS.** The Docker setup only listens on port 80. Put Caddy, Traefik, Nginx with Certbot, or a Cloudflare Tunnel in front of it. No certificates or keys are included in this repo.
-- **Run it behind a proxy that sets the client IP.** The rate limiter takes the visitor's address from `CF-Connecting-IP` or `X-Forwarded-For`. If your copy is exposed directly, anyone can fake those headers and skip the limit.
+- **Rate limiting counts the connection address.** In the Docker setup, nginx passes the visitor's address to PHP, so nothing else is needed. If you put a proxy in front of nginx, nginx will see that proxy's address for every visitor, and everyone would share one limit. Fix that in nginx with the real IP module (`set_real_ip_from` for the proxy and `real_ip_header X-Forwarded-For`). Only set `SKYAI_TRUSTED_PROXIES` when PHP itself is reached through a proxy, for example with `php -S` behind a reverse proxy.
 - **Write your own Privacy Policy and Terms.** The pages in `html/privacy-policy/` and `html/terms/` are generic. They describe what this code does, but you are the one running it, so read them and change them to fit.
 - **Keep the rate limits.** Each visitor gets 20 requests per minute, and a domain that was just checked has a short cooldown. This stops your server being used to hammer someone else's website.
 
@@ -255,6 +256,7 @@ php tests/sie/check-integrity.php
 php tests/sie/run.php
 php tests/sie/integration.php
 php tests/surface-map-test.php
+php tests/client-ip-test.php
 ```
 
 ## Contributing

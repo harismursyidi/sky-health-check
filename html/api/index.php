@@ -13,18 +13,8 @@ if (!defined('SKYAI_SURFACE_WORKER')) {
 
 require_once __DIR__ . '/lib/public-dns.php';
 
-// ── IP helper — use CF-Connecting-IP behind Cloudflare, fallback to REMOTE_ADDR ──
-function getClientIp() {
-    $cf = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? null;
-    if ($cf && filter_var($cf, FILTER_VALIDATE_IP)) return $cf;
-    $xff = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? null;
-    if ($xff) {
-        $ips = explode(',', $xff);
-        $first = trim($ips[0]);
-        if (filter_var($first, FILTER_VALIDATE_IP)) return $first;
-    }
-    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-}
+// ── IP helper: see lib/client-ip.php (forwarded headers only via SKYAI_TRUSTED_PROXIES)
+require_once __DIR__ . '/lib/client-ip.php';
 
 // Sanitize input — allow domain chars too (for geo/reverse that now accept domains)
 $domain = preg_replace('/[^a-zA-Z0-9.\-]/', '', $_GET['domain'] ?? '');

@@ -1,45 +1,69 @@
 # sky-health-check
 
-Type in a domain name. Get back a report that tells you, in plain English, what is wrong with that website's setup and exactly how to fix it.
+`sky-health-check` is a tool you can run on your laptop to check a public website you manage. It looks at HTTPS, DNS, email settings, security headers and response time, then explains what might need fixing.
 
-It looks at the things most people forget about: the SSL certificate, DNS, email authentication (SPF, DKIM, DMARC), security headers, and how fast the site answers. It does this without scanning or attacking anything. Every request it makes is one a normal browser or a normal DNS lookup would make.
+**One copy works for all your sites, one domain at a time.** Nothing goes on the sites themselves. You don't need to move them, point DNS at the checker or put another website on the internet.
+
+[Try it on your laptop](#try-it-on-your-laptop) · [Use Docker](#docker) · [See a sample report](#what-a-report-looks-like)
 
 ![The home page, with a box to type a domain into](screenshots/01-home.png)
 
 ## Hi, I'm Haris
 
-This is my first open source project, so thanks for stopping by.
+This is my first open source project. I built it for people who look after a website and sometimes need a hand figuring out what to ask their host.
 
-I made it because I want to help people who run a website but don't have a security background. Most of the problems it finds take a few minutes to fix once someone tells you what they are and where to click. That's all this tries to do.
+Say you've just moved a shop to a new host. The homepage loads, but the shop has stopped receiving email. Did the mail records move over too? The report shows which servers are listed to receive mail (the MX records), so you can compare them with your email provider's instructions.
 
-If it helped you, I'd really like to hear about it. If something is wrong, confusing or broken, please [open an issue](https://github.com/harismursyidi/sky-health-check/issues). Small questions are welcome too. I read everything.
+If a result leaves you thinking “OK, but what do I do now?”, please [open an issue](https://github.com/harismursyidi/sky-health-check/issues). That's the part I'd most like to get right.
 
-## Who this is for
+## Do I need to host it?
 
-- **Site owners and freelancers** who want to know if their website is set up properly, but don't have a security background.
-- **Developers and sysadmins** who want a quick check after a launch, a DNS change or a hosting move.
-- **Agencies and consultants** who need something they can hand a client or a hosting company, with evidence attached.
-- **Anyone who wants to run their own copy** instead of pasting domain names into someone else's website.
+No. The [command line](#command-line) prints one report and exits. If you'd rather see the report in a browser, run the web app locally.
 
-If you want a deep penetration test, this is not that. See [What it won't do](#what-it-wont-do).
+If you're only checking one certificate, an online checker may be quicker. Where this helps is when you're responsible for several sites. For example, you can save a report before a hosting move, run the same check afterwards and compare the two files. You can send the results to a client without giving them access to the app.
+
+If colleagues want to run checks themselves, you can [share one copy with your team](#sharing-the-checker-with-your-team).
+
+**The checker can be private. The sites you check must be public.** You can open the app at `localhost`, but you can't use it to check `localhost`, a home router or a staging site on a private IP. It needs internet access and [uses outside services](#outside-services-it-talks-to).
+
+Each run is a snapshot. The checker doesn't watch your sites in the background, send alerts or change their settings.
+
+## Try it on your laptop
+
+If you have Git and PHP 8.2 or newer with `curl`, `openssl` and `sockets`, run:
+
+```bash
+git clone https://github.com/harismursyidi/sky-health-check.git
+cd sky-health-check
+php -S 127.0.0.1:8080 -t html
+```
+
+No PHP installed? [Use Docker instead](#docker).
+
+1. Open <http://127.0.0.1:8080> on the same computer. That's the checker.
+2. Enter the public domain you manage, or use `example.com` for a demo. Leave **Quick check** selected and click **Check this website**.
+3. Read **Priority issues** first. **Fix this** opens instructions. It doesn't make changes for you.
+4. To check another site, replace the domain and run the check again. Press `Ctrl+C` in the terminal when you're done.
 
 ## What a report looks like
 
-Here is a real run against `example.com`. That domain is a bare placeholder page, so it has no security headers at all, which makes it a good demo of what the report finds.
+These screenshots show one run against `example.com`. Your results may look different.
 
-The top of the report gives you one overall verdict, then a snapshot of everything that is publicly visible about the domain: when it expires, whether the transfer lock is on, whether the certificate is valid, whether DNSSEC is signed, which mail servers it uses, and what the SPF and DMARC records say.
+The summary shows the overall result, followed by details like when the domain expires, whether the certificate is valid and where the domain receives mail.
 
 ![The top of a report, with the overall verdict and a snapshot of the domain](screenshots/02-report-summary.png)
 
-Below that, the problems are split into **Priority issues** (fix these first) and **Other findings**. Related problems are grouped together. Missing HSTS, CSP and X-Frame-Options all show up as one item called "Browser hardening", because you fix them in the same place.
+Below that, you'll see **Priority issues** and **Other findings**. In this example, the report groups three missing headers under “Browser hardening”.
 
 ![Priority issues and other findings, each with a one line explanation and an effort label](screenshots/03-priority-issues.png)
 
-Click **Fix this** on any item and you get numbered steps. The steps change depending on what the tool detected. This site is behind Cloudflare, so the steps point at the Cloudflare dashboard. If it had been plain Nginx, Apache or WordPress, you would get those instructions instead. Config snippets have a copy button.
+Here the checker detected Cloudflare, so the instructions mention its dashboard. Check that the advice fits your setup before applying it.
 
 ![Step by step fix instructions with a copyable header snippet](screenshots/04-fix-steps.png)
 
-At the bottom is a checklist you can tick off. **Copy action plan** and **Download .md** turn the whole report into Markdown, which is handy for a ticket or an email to your host.
+To send the results to a client or your host, use **Copy action plan** or **Download .md** in the checklist. The downloaded file includes the date, findings and suggested steps. You can open it in a text editor.
+
+**Share Result** shares a link to the checker, not a saved report. A `localhost` link points to the recipient's own computer, so send the file instead if you're running it locally.
 
 ![The action checklist with copy and download buttons](screenshots/05-action-checklist.png)
 
@@ -73,48 +97,35 @@ At the bottom is a checklist you can tick off. **Copy action plan** and **Downlo
 
 ### How the advice is produced
 
-There is no AI model and no outside API call behind the explanations. Each finding maps to one of 30 hand written entries in `html/api/lib/sie/knowledge/concepts/`, and a small rules engine (`html/api/lib/sie/`) decides which ones to group and which advice fits the detected stack. That means the same input always gives the same report, and you can read every rule.
+The checks use live data, so results can change between runs. The explanations come from [written guides](html/api/lib/sie/knowledge/concepts/) and [rules](html/api/lib/sie/), not an AI service.
 
 ## Quick check vs Full check
 
-| | Quick (default) | Full |
-|---|---|---|
-| Checks | 11 | 14 |
-| Time | about 5 seconds | about 18 seconds |
-| Adds | | DNS propagation across public resolvers, traceroute, and a reachability check on ports 80 and 443 |
+Start with **Quick check** for the usual 11 checks. **Full check** adds three more: DNS propagation, traceroute and HTTP/HTTPS reachability. It takes longer, but the DNS comparison can be useful after a hosting move.
 
-## Getting it running
+## Other ways to run it
 
-### Option 1: Docker (easiest)
+### Docker
 
-You need Docker with Compose.
+Use Docker with Compose if you want the browser version without installing PHP. If you already cloned the repo, start in the `sky-health-check` folder and skip the first two commands.
 
 ```bash
 git clone https://github.com/harismursyidi/sky-health-check.git
 cd sky-health-check
 cp .env.example .env
+```
+
+The supplied `docker-compose.yml` publishes port 80 on all network interfaces. **For laptop-only use**, change `"80:80"` to `"127.0.0.1:8080:80"` under `nginx` before starting it. Set `SKYAI_SITE_URL=http://127.0.0.1:8080` and `SKYAI_SITE_HOST=127.0.0.1` in `.env`.
+
+```bash
 docker compose up -d --build
 ```
 
-Open <http://localhost> and type a domain. To stop it, run `docker compose down`.
+Open <http://127.0.0.1:8080> with the laptop settings above, or <http://localhost> with the original mapping. Run `docker compose down` to stop it.
 
-Port 80 has to be free. If something else is using it, change `"80:80"` in `docker-compose.yml` to something like `"8080:80"` and open <http://localhost:8080>.
+### Command line
 
-### Option 2: PHP only, no Docker
-
-You need PHP 8.2 or newer with the `curl`, `openssl` and `sockets` extensions. (It also runs on PHP 8.5.) The Public Name Map keeps its list in SQLite, so that page also needs `pdo_sqlite`. The health check itself does not.
-
-```bash
-git clone https://github.com/harismursyidi/sky-health-check.git
-cd sky-health-check
-php -S 127.0.0.1:8080 -t html
-```
-
-Open <http://127.0.0.1:8080>. This is fine for trying it out on your own machine. For anything public, use Docker or put it behind a proper web server.
-
-### Option 3: Command line only
-
-No web server needed. This is the one to use in scripts and CI.
+With the [same PHP requirements](#try-it-on-your-laptop), run these from the cloned folder. You don't need Docker or a running web server.
 
 ```bash
 # Readable report with fix steps
@@ -127,11 +138,7 @@ php scripts/check-domain.php example.com --full
 php scripts/check-domain.php example.com --json
 ```
 
-The exit code is `0` when the result is OK or only warnings, `2` when something critical was found, and `1` if you used it wrong. So you can fail a pipeline on a critical result:
-
-```bash
-php scripts/check-domain.php yourdomain.com --json > report.json || echo "needs attention"
-```
+The exit code is `0` for a report without critical findings, `2` for a critical result and `1` for missing or invalid input. If you're using this in CI, check the individual results too. A `0` doesn't guarantee every check finished.
 
 This is what the readable output looks like (shortened):
 
@@ -158,15 +165,6 @@ INDIVIDUAL FINDINGS & ACTIONS:
       2. Enable "Always Use HTTPS" so every http:// request is redirected at the edge.
 ```
 
-## Using the web page
-
-1. Open the home page and type a domain, like `yourdomain.com`. You can paste a full URL too.
-2. Pick **Quick check** or **Full check**.
-3. Wait a few seconds while the progress list ticks through each check.
-4. Read the verdict at the top, then go through **Priority issues** first.
-5. Open **Fix this** on each item and follow the steps.
-6. Use **Copy action plan** or **Download .md** if you need to pass it on to someone else.
-
 ## How to read the result
 
 | Label | What it means |
@@ -182,34 +180,34 @@ If a check could not run (for example the site refused the connection), the repo
 
 ## Settings
 
-Everything works with the defaults on localhost. When you put it on a real domain, edit `.env`:
+These settings describe **your copy of the checker**, not the sites you check. You don't need to edit them for each domain. Docker Compose reads `.env`. If you're running PHP directly, set the variables in your shell instead.
 
 | Variable | What it is for |
 |---|---|
-| `SKYAI_SITE_URL` | The public address of your copy, like `https://checks.yourcompany.com`. Used for canonical links and the sitemap. |
+| `SKYAI_SITE_URL` | The address where you open the checker, like `https://checks.example.com`. |
 | `SKYAI_SITE_HOST` | The same thing, without `https://`. |
 | `SKYAI_CONTACT_EMAIL` | Shown in the footer as the contact link. |
 | `SKYAI_LEGAL_EMAIL` | Shown on the Terms page. |
 | `SKYAI_PRIVACY_EMAIL` | Shown on the Privacy Policy page. |
 | `SKYAI_TRUSTED_PROXIES` | Comma-separated IPs or CIDR ranges of proxies that connect to PHP directly. Leave empty for the Docker setup. |
 
-## Putting it on the internet
+## Sharing the checker with your team
 
-A few things to do before you share your copy with other people:
+Skip this section if you're using the checker on your own computer. For a team, use a web server such as the Docker setup above, not PHP's development server. Restrict access through your VPN or a sign-in proxy. The checker has no built-in login.
 
 - **Add HTTPS.** The Docker setup only listens on port 80. Put Caddy, Traefik, Nginx with Certbot, or a Cloudflare Tunnel in front of it. No certificates or keys are included in this repo.
 - **Rate limiting counts the connection address.** In the Docker setup, nginx passes the visitor's address to PHP, so nothing else is needed. If you put a proxy in front of nginx, nginx will see that proxy's address for every visitor, and everyone would share one limit. Fix that in nginx with the real IP module (`set_real_ip_from` for the proxy and `real_ip_header X-Forwarded-For`). Only set `SKYAI_TRUSTED_PROXIES` when PHP itself is reached through a proxy, for example with `php -S` behind a reverse proxy.
 - **Write your own Privacy Policy and Terms.** The pages in `html/privacy-policy/` and `html/terms/` are generic. They describe what this code does, but you are the one running it, so read them and change them to fit.
 - **Keep the rate limits.** Each visitor gets 20 requests per minute, and a domain that was just checked has a short cooldown. This stops your server being used to hammer someone else's website.
 
-### What gets stored
+## What gets stored
 
-- Health checks are not stored.
+- The app doesn't keep a history of health reports. Save a copy yourself if you want to compare results later. Browser history and web server logs may include the domain you entered.
 - The Public Name Map (a list of a domain's hostnames, built from DNS and certificate transparency logs) keeps its result in a SQLite file in the server's temp folder for about two hours, then deletes it.
 - The rate limiter keeps a counter per visitor in the temp folder. The file is named after a hash of the address.
 - There is no analytics or ad code in this repo.
 
-### Outside services it talks to
+## Outside services it talks to
 
 Your copy is not fully self contained. It needs the internet, and some of that traffic goes to third parties:
 
@@ -220,7 +218,7 @@ Your copy is not fully self contained. It needs the internet, and some of that t
 - **Screenshots:** `image.thum.io`, for the Website Screenshot tool. Your visitor's browser loads the image from there.
 - **Fonts:** every page loads Inter and JetBrains Mono from Google Fonts. Two small tools (Markdown Preview and QR Generator) load a script from `cdn.jsdelivr.net`.
 
-If you need zero third party requests for visitors, download the fonts and those two scripts and serve them yourself.
+Running the checker locally doesn't keep lookups offline. Only check public sites you own or have permission to manage.
 
 ## What it won't do
 
@@ -230,17 +228,11 @@ If you need zero third party requests for visitors, download the fonts and those
 - Some domain endings don't publish WHOIS or RDAP data, so the expiry date can be missing.
 - The advice is generic for the stack it detects. Check it against your own setup before you change production.
 
-It only makes ordinary requests, but you should still only check sites you own or have permission to look at.
-
-## Safety built in
-
-- **SSRF protection.** Every connection and every redirect hop is checked, and private, internal and link-local addresses (`127.0.0.1`, `10.x`, `192.168.x`, `169.254.169.254` and so on) are refused. Someone can't use your copy to poke at your internal network.
-- **Rate limiting** per visitor, and a short cooldown per domain.
-- **No secrets in the repo.** Settings come from environment variables.
-
 ## Other tools in here
 
 The site also includes about 30 small standalone tools that share the same code: DNS lookup, WHOIS, header inspector, SSL checker, MX validator, reverse IP, traceroute, a JWT decoder, a JSON formatter, a regex tester, a password generator and more. They are under `html/` in folders named after the tool, and the home page has a list.
+
+The separate Public Name Map needs `pdo_sqlite`. The website health check doesn't.
 
 ## What is where
 

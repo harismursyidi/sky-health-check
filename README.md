@@ -6,6 +6,14 @@ It looks at the things most people forget about: the SSL certificate, DNS, email
 
 ![The home page, with a box to type a domain into](screenshots/01-home.png)
 
+## Hi, I'm Haris
+
+This is my first open source project, so thanks for stopping by.
+
+I made it because I want to help people who run a website but don't have a security background. Most of the problems it finds take a few minutes to fix once someone tells you what they are and where to click. That's all this tries to do.
+
+If it helped you, I'd really like to hear about it. If something is wrong, confusing or broken, please [open an issue](https://github.com/harismursyidi/sky-health-check/issues). Small questions are welcome too. I read everything.
+
 ## Who this is for
 
 - **Site owners and freelancers** who want to know if their website is set up properly, but don't have a security background.
@@ -266,3 +274,5 @@ Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.m
 ## License
 
 [MIT](LICENSE). Copyright 2026 Haris Mursyidi.
+
+If this saved you some time, a star helps other people find it. Thanks for reading.

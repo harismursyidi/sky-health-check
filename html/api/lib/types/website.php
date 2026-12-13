@@ -23,6 +23,39 @@ if (!function_exists('securityHeaderStatus')) {
     }
 }
 
+if (!function_exists('websitePropagationSummary')) {
+    /**
+     * Summarise dnsPropagation() results, ignoring resolvers whose query
+     * failed. distinct_sets counts unique sorted A-record sets among
+     * resolvers that returned records.
+     *
+     * @return array{answered:int,with_records:int,empty:int,distinct_sets:int}
+     */
+    function websitePropagationSummary(array $data): array {
+        $answered = 0;
+        $withRecords = 0;
+        $sets = [];
+        foreach ($data['results'] ?? [] as $r) {
+            if (!empty($r['error'])) {
+                continue;
+            }
+            $answered++;
+            $records = array_values(array_filter((array) ($r['records'] ?? []), 'strlen'));
+            if ($records) {
+                $withRecords++;
+                sort($records);
+                $sets[implode(',', $records)] = true;
+            }
+        }
+        return [
+            'answered' => $answered,
+            'with_records' => $withRecords,
+            'empty' => $answered - $withRecords,
+            'distinct_sets' => count($sets),
+        ];
+    }
+}
+
 return [
     'type' => 'website',
     'title' => 'Website Investigation',
@@ -599,32 +632,48 @@ return [
             'finding' => 'HTTP (port 80) answered, but HTTPS (port 443) did not. Visitors expecting a secure connection may be blocked.',
             'recommend' => 'Open port 443 on the host or CDN, install a TLS certificate, and redirect HTTP to HTTPS once HTTPS works.',
         ],
+        // Resolver query failures are the checker's problem, not the domain's, so
+        // only resolvers that actually answered are compared.
         [
             'id' => 'dns_propagation_inconsistent',
             'module' => 'dns_propagation',
             'severity' => 'medium',
             'concept' => 'dns_propagation',
-            'check' => fn($data) => ($data['propagation']['status'] ?? '') === 'partial',
-            'finding' => function ($data) {
-                $msg = trim((string) ($data['propagation']['message'] ?? ''));
-                return $msg !== ''
-                    ? ('DNS answers are split across public resolvers: ' . $msg)
-                    : 'Public DNS resolvers do not all return the same A record yet.';
+            'check' => function ($data) {
+                $s = websitePropagationSummary($data);
+                return $s['answered'] >= 2 && $s['with_records'] > 0 && $s['empty'] > 0;
             },
-            'recommend' => 'Confirm the authoritative DNS record, wait for the previous TTL to expire, then re-check until resolvers agree.',
+            'finding' => function ($data) {
+                $s = websitePropagationSummary($data);
+                return "{$s['with_records']} of {$s['answered']} public resolvers returned an A record and {$s['empty']} returned none, so some visitors may not reach the site yet.";
+            },
+            'recommend' => 'Confirm the authoritative DNS record, wait for the previous TTL to expire, then re-check until every resolver returns it.',
+        ],
+        [
+            'id' => 'dns_answers_vary',
+            'module' => 'dns_propagation',
+            'severity' => 'low',
+            'concept' => 'dns_propagation',
+            'check' => function ($data) {
+                $s = websitePropagationSummary($data);
+                return $s['answered'] >= 2 && $s['empty'] === 0 && $s['distinct_sets'] > 1;
+            },
+            'finding' => function ($data) {
+                $s = websitePropagationSummary($data);
+                return "Public resolvers returned {$s['distinct_sets']} different sets of A records. This is normal for CDNs and geo DNS, and only a concern right after moving hosts.";
+            },
+            'recommend' => 'If you recently changed hosts, confirm every returned address belongs to the new host. Otherwise no action is needed.',
         ],
         [
             'id' => 'dns_propagation_incomplete',
             'module' => 'dns_propagation',
             'severity' => 'low',
             'concept' => 'dns_propagation',
-            'check' => fn($data) => ($data['propagation']['status'] ?? '') === 'pending',
-            'finding' => function ($data) {
-                $msg = trim((string) ($data['propagation']['message'] ?? ''));
-                return $msg !== ''
-                    ? $msg
-                    : 'No public resolvers returned A records yet — DNS may still be propagating or the name may not exist.';
+            'check' => function ($data) {
+                $s = websitePropagationSummary($data);
+                return $s['answered'] >= 2 && $s['with_records'] === 0;
             },
+            'finding' => 'Public resolvers answered but none returned an A record, so the name may not be published yet.',
             'recommend' => 'Verify the A/AAAA record exists at your DNS host. If you just published it, wait for TTL expiry and re-run a Full check.',
         ],
         [
@@ -634,9 +683,17 @@ return [
             'concept' => 'network_path',
             'check' => function ($data) {
                 $loss = (int) ($data['packet_loss'] ?? 0);
-                $hops = (int) ($data['total_hops'] ?? 0);
-                // High * rates are often ICMP filtering, not an outage. Keep this low/inconclusive.
-                return $hops > 0 && $loss >= 40;
+                // A trace where no public hop answered means the checker's own network
+                // blocks traceroute, which says nothing about the site. High * rates
+                // are also often ICMP filtering, so this stays low and inconclusive.
+                $publicHops = 0;
+                foreach ($data['hops'] ?? [] as $hop) {
+                    $ip = (string) ($hop['ip'] ?? '');
+                    if ($ip !== '' && $ip !== '*' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                        $publicHops++;
+                    }
+                }
+                return $publicHops >= 2 && $loss >= 40;
             },
             'finding' => function ($data) {
                 $loss = (int) ($data['packet_loss'] ?? 0);

@@ -5,13 +5,15 @@ What changed in each version, newest first.
 ## Unreleased
 
 ### Added
-- **White-label PDF reports.** After a check, add your company name and logo (stored in this browser only), then click Open PDF to build a cybersecurity-style PDF and open it in a new browser tab (Focus first, check time, coverage and a clear passive-check disclaimer).
-- **Focus first.** Up to three confirmed actions ranked by severity, with observation, impact, next step and how to verify. Partial evidence is listed separately.
-- **Full-check findings.** DNS propagation splits, HTTP/HTTPS reachability and inconclusive traceroute loss are now explained as findings (no new network probes).
+- **White-label PDF reports.** After a check, add your company name and logo (stored in this browser only), then click Open PDF. The report opens in a new tab as a proper A4 document: a cover page, an executive summary, priority actions, a posture overview of every completed check, a detailed entry per finding with fix steps and a verification command, and a scope and limitations page. Every page after the cover has a running header with your branding and numbered footers. It is drawn as vector text with a bundled copy of jsPDF, so it stays sharp and searchable.
+- **Focus first.** Up to three confirmed actions ranked by severity, with observation, impact, first step and a command to verify the fix. Partial evidence is listed separately, and informational observations never take a Focus slot.
+- **Full-check findings.** DNS propagation problems, HTTP/HTTPS reachability and traceroute loss are now explained as findings (no new network probes).
 
 ### Fixed
 - Visitors could fake `CF-Connecting-IP` or `X-Forwarded-For` to get around the rate limit when PHP was reached directly (for example with `php -S`). Forwarded headers are now only read when the request comes through a proxy listed in `SKYAI_TRUSTED_PROXIES`. The Docker setup was not affected, because nginx does not pass those headers to PHP.
-- FAQ no longer claims an `ads.txt` check that the tool does not run.
+- FAQ and the guide under the report no longer claim an `ads.txt` check that the tool does not run, and no longer link to pages the public build does not include.
+- Resolvers the checker could not reach no longer count as split DNS, and a traceroute blocked by the checker's own network no longer produces a finding.
+- The summary "security header grade is low" finding is folded into the matching header issue as evidence instead of appearing as a duplicate.
 
 ---
 

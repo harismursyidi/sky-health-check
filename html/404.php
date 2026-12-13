@@ -20,7 +20,7 @@ $noindex = true;
 
   <div class="hero-actions" style="margin-top:1.5rem">
     <a href="/" class="btn-primary">Go to homepage</a>
-    <a href="/tools/" class="btn-secondary">Browse tools</a>
+    <a href="/website-investigation/" class="btn-secondary">Check a website</a>
   </div>
 </div>
 

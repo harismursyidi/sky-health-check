@@ -1,48 +1,40 @@
 <h3>What the Website Health Check covers</h3>
-<p>Unlike a single-purpose tool, the Website Health Check runs a coordinated audit across multiple layers of your site: HTTPS certificate validity, DNS configuration, email authentication (SPF, DKIM, DMARC), security response headers, robots.txt presence, ads.txt if applicable, and page load performance. A <strong>full check</strong> adds network routing and a check that the site answers on HTTP and HTTPS.</p>
-<p>Each finding is explained in plain English — not just raw technical output — so business owners, freelancers, and IT teams can act on the report without decoding jargon first. We built this because real outages rarely sit in one silo: DNS can look fine while MX is broken; SSL can be valid while HSTS is missing; the homepage can load while email is silently failing SPF.</p>
+<p>The check looks at several layers of a site at once: the HTTPS certificate, DNS records, email authentication (SPF, DKIM and DMARC), security response headers, robots.txt and response time. A <strong>full check</strong> also traces the network route, compares answers from public DNS resolvers and confirms the site answers on ports 80 and 443.</p>
+<p>Each finding is explained in plain English so business owners, freelancers and IT teams can act on it without decoding raw output. Real problems rarely sit in one place: DNS can look fine while MX is broken, SSL can be valid while HSTS is missing, and the home page can load while email quietly fails SPF.</p>
 
-<h3>How we grade findings (our methodology)</h3>
-<p>Every module returns evidence from a live probe — not a scraped third-party scoreboard. Severity is assigned by impact on visitors or mail flow:</p>
+<h3>How findings are graded</h3>
+<p>Every finding comes from a live, passive probe of public data. Severity reflects the impact on visitors or mail flow:</p>
 <ul>
-  <li><strong>Priority / critical</strong> — visitors cannot trust the site (expired or mismatched SSL), or mail cannot route (missing/broken MX), or authentication is absent where the domain sends mail (no SPF when MX exists).</li>
-  <li><strong>Warning</strong> — configuration drifts that raise risk soon: certificates under ~30 days, incomplete DMARC, weak TLS versions still offered, contradictory DNS across common resolvers.</li>
-  <li><strong>Info / recommendation</strong> — hardening and polish (extra security headers, robots clarity, performance headroom) that do not take the site offline today.</li>
+  <li><strong>Critical</strong>: the site, certificate or domain is broken or about to break, for example an invalid certificate, an expired domain or a site that does not answer at all.</li>
+  <li><strong>High</strong>: likely to cause visible problems or be abused soon, such as a certificate close to expiry, weak TLS or a mail host that does not resolve.</li>
+  <li><strong>Medium</strong>: weakens security or reliability, such as missing HSTS, no HTTPS redirect or an unenforced DMARC policy.</li>
+  <li><strong>Low</strong>: hardening and hygiene, such as extra security headers, CAA records or robots.txt.</li>
 </ul>
-<p>We deliberately avoid a single vanity “score out of 100” that hides what broke. A brochure site and a payment portal have different risk profiles; the report lists what failed, why it matters for your use case, and what to change. For the full grading rationale, read <a href="/learn/how-we-grade-website-health/">How We Grade Website Health</a>.</p>
+<p>Some observations are marked informational because they are worth recording but too indirect to act on alone. There is no single score out of 100. The report lists what was found, why it matters and how to confirm each fix.</p>
 
 <h3>When to run a health check</h3>
 <ul>
-  <li><strong>Before launch</strong> — confirm SSL, DNS, and email are configured before you announce the site publicly.</li>
-  <li><strong>After a migration</strong> — hosting or CDN changes often break MX records, redirects, or certificate chains while the HTML still looks fine.</li>
-  <li><strong>After buying a domain</strong> — verify the seller transferred clean DNS and no stale records remain.</li>
-  <li><strong>After agency handoff</strong> — get an independent snapshot before you pay the final invoice.</li>
-  <li><strong>Quarterly maintenance</strong> — certificates expire, headers drift, and email auth policies change over time.</li>
+  <li><strong>Before launch</strong>: confirm SSL, DNS and email are configured before you announce the site.</li>
+  <li><strong>After a migration</strong>: hosting or CDN changes often break MX records, redirects or certificate chains while the page still looks fine.</li>
+  <li><strong>After buying a domain</strong>: check that the seller left clean DNS and no stale records.</li>
+  <li><strong>After an agency handoff</strong>: get an independent snapshot before the final invoice.</li>
+  <li><strong>Every quarter</strong>: certificates expire, headers drift and email policies change.</li>
 </ul>
 
 <h3>How to read your report</h3>
-<p>The report opens with an overall assessment and priority issues ranked by severity. <strong>Priority issues</strong> affect security, email deliverability, or availability now. <strong>Other findings</strong> are improvements worth scheduling but not emergencies. The action checklist at the end summarizes concrete next steps you can assign to a developer or handle yourself if you manage DNS.</p>
-<p>Technical evidence is available for each module if you need to share raw data with a hosting provider or registrar. Re-run after changes — DNS TTL and CDN cache mean the public view can lag your edits by minutes to hours. See <a href="/learn/how-to-read-website-health-report/">How to Read a Website Health Report</a> for a section-by-section walkthrough.</p>
+<p>Focus first lists up to three confirmed issues to fix before anything else. The PDF report adds a cover page, an executive summary, a posture overview of every completed check, and a detailed entry for each finding with fix steps and a command to verify the fix. Re-run the check after changes. DNS TTLs and CDN caches can delay what the public sees by minutes or hours.</p>
 
-<h3>Common problems we see</h3>
+<h3>Common problems</h3>
 <ul>
-  <li>Expired or mis-matched SSL certificates after a CDN switch (edge valid, origin expired — or the reverse)</li>
-  <li>Missing DMARC record leaving the domain open to spoofing</li>
-  <li>SPF records that include too many senders and fail the 10-lookup limit</li>
-  <li>No HSTS header, leaving users vulnerable to protocol downgrade on first visit</li>
-  <li>A records updated to the new host while MX still points at the old mailbox server</li>
-  <li>Slow TTFB from an unoptimized origin that looks “fine” on Wi‑Fi near the data center</li>
+  <li>Certificates that expire or stop matching after a CDN switch</li>
+  <li>No DMARC record, leaving the domain open to spoofing</li>
+  <li>SPF records that exceed the 10-lookup limit</li>
+  <li>No HSTS header, so the first visit can be downgraded to HTTP</li>
+  <li>A records moved to a new host while MX still points at the old mail server</li>
 </ul>
 
-<h3>Example scenario</h3>
-<p>A small business moved from shared hosting to Cloudflare. Their site loaded fine in a browser, but email stopped working. A health check revealed the MX records still pointed to the old host while A records already pointed to Cloudflare. Fixing MX in the DNS panel restored mail within an hour — something a single SSL check would never have caught. Similar “split brain” failures show up after registrar transfers and after agencies flip only the web records.</p>
-<p>For a step-by-step recovery playbook when mail breaks after DNS changes, see <a href="/learn/fix-email-after-dns-migration/">Fix Email After a DNS Migration</a>.</p>
-
 <h3>Quick vs Full check</h3>
-<p><strong>Quick</strong> covers the layers most site owners need day to day: TLS, DNS, email auth signals, security headers, robots/ads.txt, and basic performance. <strong>Full</strong> adds the network route and a check that the site answers on HTTP and HTTPS. It does not probe other services.</p>
+<p><strong>Quick</strong> covers what most site owners need day to day: TLS, DNS, email authentication, security headers, robots.txt and response time. <strong>Full</strong> adds the network route, DNS consistency across public resolvers and a check that ports 80 and 443 answer. It does not probe any other ports or services.</p>
 
 <h3>Limitations</h3>
-<p>Results reflect a point-in-time snapshot from our servers. Some checks depend on public DNS and remote endpoints responding normally. A health check is not stored. The full check follows the network route and asks whether HTTP and HTTPS answer. It is not a penetration test. Always verify critical changes with your hosting provider and re-check after TTL expiry.</p>
-
-<h3>Related resources</h3>
-<p>Read <a href="/learn/how-we-grade-website-health/">How We Grade Website Health</a>, <a href="/learn/how-to-read-website-health-report/">How to Read a Website Health Report</a>, <a href="/learn/website-audit-before-launch/">How to Audit a Website Before Launch</a>, or run individual checks: <a href="/ssl-checker/">SSL Checker</a>, <a href="/dns-lookup/">DNS Lookup</a>, <a href="/mx-validator/">MX Validator</a>, <a href="/security-headers/">Security Headers</a>.</p>
+<p>Results are a point-in-time snapshot taken from the checker's own network. Some checks depend on public DNS and remote servers responding normally. Nothing is stored. This is not a penetration test. Verify critical changes with your hosting provider and re-check after the DNS TTL expires.</p>

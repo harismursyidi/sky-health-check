@@ -61,8 +61,26 @@ assert(grouped.focus.length === 3, 'grouped focus capped at 3');
 assert(grouped.focus[0].severity === 'critical' || grouped.focus[0].severity === 'high', 'focus leads with severe items');
 assert(grouped.brand.company === 'Acme Security', 'brand company preserved');
 assert(HR.buildMarkdown(grouped).includes('Prepared by:** Acme Security'), 'markdown includes prepared by');
-assert(HR.buildPrintDocument(grouped).includes('Website Health Report'), 'print doc has title');
-assert(HR.buildPrintDocument(grouped).includes('Acme Security'), 'print doc includes company');
+assert(HR.buildMarkdown(grouped).includes('Website Security & Health Report'), 'markdown has report title');
+assert(grouped.headline.severity === 'critical', 'headline reflects the most severe issue');
+
+const posture = HR.buildSnapshot(load('clean.json'), {}).posture;
+assert(posture.length === 0, 'posture skips rows when module data is missing');
+
+const real = load('grouped.json');
+real.findings.push({ id: 'security_grade_low', module: 'security_headers', severity: 'high', message: 'HTTP security header grade is low (F or D).' });
+const merged = HR.buildSnapshot(real, {});
+assert(!merged.lists.all.some((i) => i.type === 'orphan'), 'summary grade finding folds into the header item');
+assert(merged.lists.all.some((i) => i.supporting.length === 1), 'folded finding kept as supporting evidence');
+
+const info = load('grouped.json');
+info.findings.push({ id: 'network_path_high_loss', module: 'traceroute', severity: 'low', message: 'Traceroute reported loss.' });
+const infoSnap = HR.buildSnapshot(info, {});
+assert(infoSnap.counts.informational === 1, 'informational findings counted separately');
+assert(!infoSnap.focus.some((i) => i.informational), 'informational findings never enter focus');
+
+const verify = HR.verifyFor(grouped.lists.all.find((i) => i.type === 'group'), 'shop.example');
+assert(verify.commands.length === 1 && verify.commands[0].includes('https://shop.example/'), 'header group verifies with one curl against the domain');
 
 const incomplete = HR.buildSnapshot(load('incomplete.json'), {});
 assert(incomplete.coverage.failed === 2, 'incomplete failed count');

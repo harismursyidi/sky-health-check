@@ -63,7 +63,15 @@ Here the checker detected Cloudflare, so the instructions mention its dashboard.
 
 ![Step by step fix instructions with a copyable header snippet](screenshots/04-fix-steps.png)
 
-To send results to a client or your host, use **Open PDF**, **Copy Markdown**, or **Download .md**. Open PDF builds a white-label cybersecurity-style PDF and opens it in a new browser tab (prepared-by branding, check time, Focus first, detailed findings, and coverage). It is a point-in-time passive check, not a security certification.
+To send results to a client or your host, use **Open PDF**, **Copy Markdown**, or **Download .md**. Open PDF builds an A4 report and opens it in a new browser tab. It has:
+
+- a cover page with your logo and company name, the domain, the overall result and issue counts by severity;
+- an executive summary and up to three priority actions;
+- a posture overview of every completed check, marked Pass, a severity, Review or Not checked;
+- a detailed entry for each finding with what was observed, why it matters, fix steps, an example configuration and a `curl` or `dig` command to confirm the fix;
+- the scope, severity definitions and limitations.
+
+Every page after the cover carries your branding, the domain and page numbers. It is a point-in-time passive check, not a security certification.
 
 **Share Result** shares a link to the checker, not a saved report. A `localhost` link points to the recipient's own computer, so send the PDF or Markdown file instead if you're running it locally.
 
@@ -103,7 +111,7 @@ The checks use live data, so results can change between runs. The explanations c
 
 ## Quick check vs Full check
 
-Start with **Quick check** for the usual 11 checks. **Full check** adds three more: DNS propagation, traceroute and HTTP/HTTPS reachability. Those results are turned into findings when they matter (for example split DNS answers, or HTTPS not answering). Traceroute loss is often inconclusive because many networks block ICMP.
+Start with **Quick check** for the usual 11 checks. **Full check** adds three more: DNS propagation, traceroute and HTTP/HTTPS reachability. Those results are turned into findings when they matter, for example when some public resolvers return no address, or HTTPS does not answer. Resolvers the checker could not reach are ignored rather than counted against the domain. Traceroute loss is only reported when public hops answered, and even then it is marked informational because many networks block ICMP.
 
 ## Other ways to run it
 
@@ -216,9 +224,10 @@ Your copy is not fully self contained. It needs the internet, and some of that t
 - **DNS over HTTPS:** `cloudflare-dns.com` and `dns.google`, for DNSSEC, CAA and a few record types.
 - **RDAP:** `rdap.org`, as the fallback when WHOIS is not available.
 - **Certificate transparency logs:** `crt.sh` and `api.certspotter.com`, for the Public Name Map.
-- **IP geolocation:** `ip-api.com`, for the IP Geolocation tool.
-- **Screenshots:** `image.thum.io`, for the Website Screenshot tool. Your visitor's browser loads the image from there.
-- **Fonts:** every page loads Inter and JetBrains Mono from Google Fonts. Two small tools (Markdown Preview and QR Generator) load a script from `cdn.jsdelivr.net`.
+- **IP geolocation:** `ip-api.com`, for the server location check.
+- **Fonts:** every page loads Inter and JetBrains Mono from Google Fonts.
+
+The PDF report is built in the visitor's browser with a bundled copy of [jsPDF](https://github.com/parallax/jsPDF) (MIT), so neither the report nor the logo leaves the browser.
 
 Running the checker locally doesn't keep lookups offline. Only check public sites you own or have permission to manage.
 
@@ -237,7 +246,8 @@ html/                      the website (PHP, HTML, CSS, JS, no build step)
 html/api/index.php         the API the checker talks to
 html/api/lib/              checks, rules and helpers
 html/api/lib/sie/          the explanation engine and knowledge entries
-html/assets/health-report.* branded Focus-first report + Print/PDF helpers
+html/assets/health-report.js the branded report model and PDF builder
+html/assets/jspdf.umd.min.js bundled jsPDF 2.5.2 (MIT)
 scripts/check-domain.php   the command line runner
 tests/                     test scripts, no test framework needed
 nginx/                     the Nginx config used by Docker
@@ -245,7 +255,7 @@ nginx/                     the Nginx config used by Docker
 
 ## Tests
 
-No Composer and no test framework. Each PHP file exits with an error if something fails. The branded report model also has a small Node fixture test.
+No Composer and no test framework. Each PHP file exits with an error if something fails. The branded report has two Node tests: one for the report model, and one that builds the PDF from the fixtures with the bundled jsPDF, exactly as the browser does.
 
 ```bash
 php tests/public-dns-test.php
@@ -254,7 +264,10 @@ php tests/sie/run.php
 php tests/sie/integration.php
 php tests/client-ip-test.php
 node tests/health-report-model-test.mjs
+node tests/health-report-pdf-test.mjs
 ```
+
+To look at the PDFs yourself, add `--out /tmp/reports`. You can also pass `--report saved-run.json`, `--logo logo.png` and `--company "Your Company"`.
 
 ## Contributing
 

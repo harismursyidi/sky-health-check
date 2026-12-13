@@ -1,4 +1,4 @@
-/* Public branded health report — cybersecurity assessment theme */
+/* Public branded health report — warm paper, forest and copper */
 
 /* Mobile menu: solid panel over the page (not trapped inside sticky nav) */
 .mobile-menu {
@@ -24,14 +24,14 @@
 
 :root {
 
-  --hr-navy: #0b1f33;
-  --hr-slate: #334155;
-  --hr-muted: #64748b;
-  --hr-line: #d8dee8;
-  --hr-paper: #ffffff;
-  --hr-soft: #f4f7fb;
-  --hr-teal: #0f766e;
-  --hr-teal-soft: #ccfbf1;
+  --hr-navy: #16382b;
+  --hr-slate: #44403c;
+  --hr-muted: #78716c;
+  --hr-line: #e2dcd0;
+  --hr-paper: #fffcf7;
+  --hr-soft: #f6f3ec;
+  --hr-teal: #b45309;
+  --hr-teal-soft: #fef3c7;
   --hr-crit: #9f1239;
   --hr-high: #c2410c;
   --hr-med: #a16207;

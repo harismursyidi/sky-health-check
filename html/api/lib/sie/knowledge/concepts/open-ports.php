@@ -1,49 +1,60 @@
 <?php
 /**
- * Knowledge concept: Open ports
+ * Knowledge concept: Website reachability (HTTP/HTTPS)
  *
- * No current rule emits this. The health check only connects to ports 80 and 443.
+ * The Full check connects only to ports 80 and 443 to see whether the site
+ * answers on the public web. It does not scan databases or admin ports.
  */
 
 return [
     'id' => 'open_ports',
-    'name' => 'Open Ports',
+    'name' => 'Website Reachability',
     'category' => 'attack_surface',
 
     'purpose' =>
-        'Any network port beyond the standard web ports (80/443) that responds publicly is a potential entry point — databases, remote-access, and admin services should almost never face the public internet.',
+        'Visitors reach a site over HTTP (port 80) and HTTPS (port 443). If those ports do not answer from the public internet, the website is effectively offline for most users.',
 
     'dependencies' => [],
 
     'benefits' => [
-        'Closing unnecessary ports removes entire categories of attack (credential stuffing, unpatched service exploits) before they can start',
+        'Confirming that HTTPS answers prevents false confidence when DNS and certificates look fine but the site is unreachable',
     ],
 
-    'threats_prevented' => ['unauthorized_remote_access', 'database_exposure', 'service_exploitation'],
+    'threats_prevented' => ['service_outage', 'failed_https_access'],
 
-    'related_technologies' => ['firewall', 'security_groups'],
+    'related_technologies' => ['firewall', 'load_balancer', 'cdn'],
 
     'common_misconfigurations' => [
-        'Database port (e.g. MySQL, PostgreSQL, Redis) reachable from the public internet instead of only from the application server',
-        'Remote access ports (SSH, RDP, VNC) open to all IPs instead of a restricted allowlist',
+        'Firewall or security group blocks port 443 while DNS still points at the server',
+        'Origin server listens only on localhost or a private network, so public probes get no answer',
+        'HTTPS is terminated at a CDN but the origin health check fails when the CDN is bypassed',
     ],
 
     'recommendations' => [
-        'default'    => 'Close or firewall any open port that is not required for the site to function; restrict remaining administrative ports to known IPs.',
-        'cloudflare' => 'Cloudflare only proxies HTTP(S) traffic — non-web ports bypass it entirely, so this must be fixed at your server or cloud firewall.',
-        'nginx'      => 'Use ufw, iptables, or your cloud provider\'s security group to close unused ports at the network layer.',
-        'apache'     => 'Use ufw, iptables, or your cloud provider\'s security group to close unused ports at the network layer.',
-        'wordpress'  => 'This is a server/infrastructure setting, not a WordPress setting — contact your host if you do not manage the server directly.',
+        'default'    => 'Confirm the host answers on port 443 from the public internet, then verify DNS points at that host.',
+        'cloudflare' => 'In Cloudflare, check that the orange-cloud proxy is on for the hostname and that the origin accepts connections from Cloudflare on 443 (or 80 if you terminate TLS at Cloudflare).',
+        'nginx'      => 'Confirm nginx is listening on 443 (and 80 if you redirect HTTP→HTTPS), then open those ports in the host firewall or cloud security group.',
+        'apache'     => 'Confirm Apache is listening on 443 (and 80 if you redirect HTTP→HTTPS), then open those ports in the host firewall or cloud security group.',
+        'wordpress'  => 'This is a hosting or CDN setting, not a WordPress plugin setting — ask your host to confirm ports 80/443 answer publicly.',
     ],
 
     'severity_influence' => 'high',
     'effort' => 'moderate',
 
-    'prerequisites' => [],
+    'prerequisites' => ['dns_a_record'],
 
-    'references' => [
-        'https://owasp.org/www-project-top-ten/',
+    'action_steps' => [
+        'From another network, open https://your-domain/ in a browser and note any connection errors.',
+        'Ask your host or CDN whether port 443 is open to the public and whether the origin health check is green.',
+        'Re-run this Full check after the change; HTTPS should show as answered.',
     ],
 
-    'relationships' => [],
+    'references' => [
+        'https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview',
+    ],
+
+    'relationships' => [
+        ['type' => 'related_to', 'to' => 'ssl_certificate'],
+        ['type' => 'related_to', 'to' => 'https_redirect'],
+    ],
 ];

@@ -1,0 +1,49 @@
+{
+  "investigation_id": "inv_incomplete_001",
+  "overall_status": "warn",
+  "input": { "domain": "partial.example", "profile": "standard" },
+  "meta": {
+    "started_at": "2026-12-13T12:00:00Z",
+    "finished_at": "2026-12-13T12:00:08Z",
+    "duration_ms": 8200,
+    "modules_requested": ["whois", "dns", "ssl", "security_headers", "robots", "mx", "speed", "subdomains", "reverse_ip", "geo", "ping"],
+    "modules_completed": 8,
+    "modules_failed": 2,
+    "modules_skipped": 1
+  },
+  "findings": [
+    { "id": "spf_missing", "module": "mx", "severity": "medium", "message": "No SPF record.", "recommendation": "Add SPF." }
+  ],
+  "modules": {
+    "whois": { "status": "ok" },
+    "dns": { "status": "ok" },
+    "ssl": { "status": "error" },
+    "security_headers": { "status": "error" },
+    "robots": { "status": "ok" },
+    "mx": { "status": "ok" },
+    "speed": { "status": "ok" },
+    "subdomains": { "status": "ok" },
+    "reverse_ip": { "status": "ok" },
+    "geo": { "status": "ok" },
+    "ping": { "status": "skipped" }
+  },
+  "intelligence": {
+    "executive_summary": "Some checks could not finish; treat coverage gaps carefully.",
+    "grouped_issues": [],
+    "individual_findings": [
+      {
+        "finding_id": "spf_missing",
+        "concept_id": "spf",
+        "name": "SPF",
+        "what_happened": "No SPF record.",
+        "why_it_matters": "Mail can be spoofed more easily.",
+        "what_to_do": "Publish an SPF TXT record.",
+        "confidence": "partial",
+        "action_steps": ["Add SPF", "Re-check MX module"]
+      }
+    ],
+    "recommendations": [
+      { "concept_id": "spf", "message": "Publish an SPF TXT record." }
+    ]
+  }
+}

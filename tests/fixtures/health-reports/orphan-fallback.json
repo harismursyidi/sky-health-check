@@ -1,0 +1,38 @@
+{
+  "investigation_id": "inv_orphan_001",
+  "overall_status": "fail",
+  "input": { "domain": "legacy.example", "profile": "standard" },
+  "meta": {
+    "started_at": "2026-12-13T13:00:00Z",
+    "finished_at": "2026-12-13T13:00:06Z",
+    "duration_ms": 5100,
+    "modules_requested": ["ssl", "dns"],
+    "modules_completed": 2,
+    "modules_failed": 0,
+    "modules_skipped": 0
+  },
+  "findings": [
+    { "id": "custom_legacy_issue", "module": "ssl", "severity": "critical", "message": "Legacy TLS library rejected.", "recommendation": "Upgrade TLS stack." },
+    { "id": "dns_no_a_record", "module": "dns", "severity": "high", "message": "No A record.", "recommendation": "Add an A record." }
+  ],
+  "modules": {
+    "ssl": { "status": "ok" },
+    "dns": { "status": "ok" }
+  },
+  "intelligence": {
+    "executive_summary": "Critical DNS and TLS findings.",
+    "grouped_issues": [],
+    "individual_findings": [
+      {
+        "finding_id": "dns_no_a_record",
+        "concept_id": "dns_a_record",
+        "name": "DNS A record",
+        "what_happened": "No A record.",
+        "what_to_do": "Add an A record.",
+        "confidence": "confirmed",
+        "action_steps": ["Publish A record", "Re-run check"]
+      }
+    ],
+    "recommendations": []
+  }
+}

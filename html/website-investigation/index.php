@@ -9,7 +9,7 @@ $canonical = 'https://www.example.com/website-investigation/';
 $jsonld = '{"@context":"https://schema.org","@type":"WebApplication","name":"Free Website Health Check","url":"https://www.example.com/website-investigation/","description":"Check any website for security, SSL, email, and speed issues. Free instant health report in plain English — no signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"sky-health-check","url":"https://www.example.com"}}';
 $faq_data = [
   ['q' => 'How do I check if a website is safe?', 'a' => 'Enter any domain in the box above and run a quick check. You get a plain-English report covering SSL, DNS, email setup, security headers, and page speed — usually in about 5 seconds. No account needed.'],
-  ['q' => 'What does the Website Health Check cover?', 'a' => 'Quick check runs 11 tests: HTTPS certificate, DNS records, email authentication (SPF/DKIM/DMARC), security headers, robots.txt, ads.txt, page speed, and more. Full check adds network routing and a check that the site answers on HTTP and HTTPS.'],
+  ['q' => 'What does the Website Health Check cover?', 'a' => 'Quick check runs 11 tests: HTTPS certificate, DNS records, email authentication (SPF/DKIM/DMARC), security headers, robots.txt, page speed, and more. Full check adds network routing and a check that the site answers on HTTP and HTTPS.'],
   ['q' => 'Is this website checker really free?', 'a' => 'Yes. No signup and no credit card. A health check is generated in real time and is not stored. Fair rate limits apply.'],
   ['q' => 'Can I share a health check report?', 'a' => 'Yes. After a check completes, use the share button to copy a link with the domain pre-filled — useful when sending results to a client or colleague.'],
 ];
@@ -58,6 +58,9 @@ $faq_data = [
 
     <!-- [5] Results — populated in Milestones 4–6 -->
     <section id="inv-results" class="results inv-results" aria-label="Health check results">
+      <div id="inv-branding" class="inv-section" aria-label="Report branding"></div>
+      <div id="inv-focus-first" class="inv-section" aria-label="Focus first"></div>
+      <div id="inv-export-bar" class="inv-section" aria-label="Export report"></div>
       <div id="inv-trust" class="inv-section" aria-label="Overall assessment"></div>
       <div id="inv-inventory" class="inv-section" aria-label="Public information"></div>
       <div id="inv-overview" class="inv-section" aria-label="Investigation overview"></div>
@@ -3892,4 +3895,6 @@ $related_learn_title = '';
 })();
 </script>
 
+<link rel="stylesheet" href="/assets/health-report.css" />
+<script src="/assets/health-report.js" defer></script>
 <?php include '../_includes/footer.php'; ?>

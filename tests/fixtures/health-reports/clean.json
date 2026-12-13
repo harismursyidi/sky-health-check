@@ -1,0 +1,35 @@
+{
+  "investigation_id": "inv_clean_001",
+  "overall_status": "ok",
+  "input": { "domain": "example.com", "profile": "standard" },
+  "meta": {
+    "started_at": "2026-12-13T10:00:00Z",
+    "finished_at": "2026-12-13T10:00:05Z",
+    "duration_ms": 4800,
+    "modules_requested": ["whois", "dns", "ssl", "security_headers", "robots", "mx", "speed", "subdomains", "reverse_ip", "geo", "ping"],
+    "modules_completed": 11,
+    "modules_failed": 0,
+    "modules_skipped": 0
+  },
+  "findings": [],
+  "recommendations": [],
+  "modules": {
+    "whois": { "status": "ok" },
+    "dns": { "status": "ok" },
+    "ssl": { "status": "ok" },
+    "security_headers": { "status": "ok" },
+    "robots": { "status": "ok" },
+    "mx": { "status": "ok" },
+    "speed": { "status": "ok" },
+    "subdomains": { "status": "ok" },
+    "reverse_ip": { "status": "ok" },
+    "geo": { "status": "ok" },
+    "ping": { "status": "ok" }
+  },
+  "intelligence": {
+    "executive_summary": "No issues found in completed checks.",
+    "grouped_issues": [],
+    "individual_findings": [],
+    "recommendations": []
+  }
+}

@@ -4,8 +4,14 @@ What changed in each version, newest first.
 
 ## Unreleased
 
+### Added
+- **White-label PDF reports.** After a check, add your company name and logo (stored in this browser only), then use Print / Save PDF for a cybersecurity-style report with Focus first, check time, coverage and a clear passive-check disclaimer.
+- **Focus first.** Up to three confirmed actions ranked by severity, with observation, impact, next step and how to verify. Partial evidence is listed separately.
+- **Full-check findings.** DNS propagation splits, HTTP/HTTPS reachability and inconclusive traceroute loss are now explained as findings (no new network probes).
+
 ### Fixed
 - Visitors could fake `CF-Connecting-IP` or `X-Forwarded-For` to get around the rate limit when PHP was reached directly (for example with `php -S`). Forwarded headers are now only read when the request comes through a proxy listed in `SKYAI_TRUSTED_PROXIES`. The Docker setup was not affected, because nginx does not pass those headers to PHP.
+- FAQ no longer claims an `ads.txt` check that the tool does not run.
 
 ---
 

@@ -1,0 +1,74 @@
+{
+  "investigation_id": "inv_group_001",
+  "overall_status": "fail",
+  "input": { "domain": "shop.example", "profile": "full" },
+  "meta": {
+    "started_at": "2026-12-13T11:00:00Z",
+    "finished_at": "2026-12-13T11:00:18Z",
+    "duration_ms": 17500,
+    "modules_requested": ["whois", "dns", "ssl", "security_headers", "robots", "mx", "speed", "subdomains", "reverse_ip", "geo", "ping", "dns_propagation", "traceroute", "ports"],
+    "modules_completed": 14,
+    "modules_failed": 0,
+    "modules_skipped": 0
+  },
+  "findings": [
+    { "id": "ssl_invalid", "module": "ssl", "severity": "critical", "message": "Certificate hostname mismatch.", "recommendation": "Install a matching certificate." },
+    { "id": "hsts_missing", "module": "security_headers", "severity": "high", "message": "HSTS header missing.", "recommendation": "Add Strict-Transport-Security." },
+    { "id": "csp_missing", "module": "security_headers", "severity": "medium", "message": "CSP header missing.", "recommendation": "Add Content-Security-Policy." },
+    { "id": "https_unreachable", "module": "ports", "severity": "high", "message": "HTTPS port did not answer.", "recommendation": "Open port 443." }
+  ],
+  "modules": {
+    "ssl": { "status": "ok" },
+    "security_headers": { "status": "ok" },
+    "ports": { "status": "ok" },
+    "dns_propagation": { "status": "ok" },
+    "traceroute": { "status": "ok" }
+  },
+  "intelligence": {
+    "executive_summary": "Serious TLS and reachability problems need attention first.",
+    "grouped_issues": [
+      {
+        "pattern_id": "browser_hardening_gap",
+        "group_as": "Browser hardening gaps",
+        "severity": "high",
+        "what_happened": "Several security headers are missing.",
+        "member_findings": ["hsts_missing", "csp_missing"],
+        "member_concepts": [
+          {
+            "concept_id": "hsts",
+            "name": "HSTS",
+            "what_to_do": "Send Strict-Transport-Security on HTTPS responses.",
+            "action_steps": ["Add the header", "Re-check headers"],
+            "confidence": "confirmed"
+          }
+        ]
+      }
+    ],
+    "individual_findings": [
+      {
+        "finding_id": "ssl_invalid",
+        "concept_id": "ssl_certificate",
+        "name": "TLS certificate",
+        "what_happened": "Certificate hostname mismatch.",
+        "why_it_matters": "Browsers will warn visitors.",
+        "what_to_do": "Install a certificate that covers shop.example.",
+        "action_steps": ["Issue a new cert", "Reload the web server", "Re-run this check"],
+        "confidence": "confirmed"
+      },
+      {
+        "finding_id": "https_unreachable",
+        "concept_id": "open_ports",
+        "name": "Website Reachability",
+        "what_happened": "HTTPS port did not answer.",
+        "why_it_matters": "Secure visitors cannot connect.",
+        "what_to_do": "Open port 443 on the firewall or CDN.",
+        "action_steps": ["Open 443", "Confirm https://shop.example loads"],
+        "confidence": "confirmed"
+      }
+    ],
+    "recommendations": [
+      { "concept_id": "ssl_certificate", "message": "Install a certificate that covers shop.example." },
+      { "concept_id": "open_ports", "message": "Open port 443 on the firewall or CDN." }
+    ]
+  }
+}

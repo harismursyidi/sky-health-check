@@ -42,8 +42,10 @@ No PHP installed? [Use Docker instead](#docker).
 
 1. Open <http://127.0.0.1:8080> on the same computer. That's the checker.
 2. Enter the public domain you manage, or use `example.com` for a demo. Leave **Quick check** selected and click **Check this website**.
-3. Read **Priority issues** first. **Fix this** opens instructions. It doesn't make changes for you.
-4. To check another site, replace the domain and run the check again. Press `Ctrl+C` in the terminal when you're done.
+3. Read **Focus first** for up to three confirmed actions, then the detailed findings. The report uses the time the check ran, not when you export it.
+4. Optional: under **White-label this report**, add your company name and a PNG/JPEG logo. Branding stays in this browser only.
+5. Use **Print / Save PDF** for a client-ready PDF (in the print dialog, turn off headers and footers so the local URL is omitted). You can also copy or download Markdown.
+6. To check another site, replace the domain and run the check again. Press `Ctrl+C` in the terminal when you're done.
 
 ## What a report looks like
 
@@ -61,9 +63,9 @@ Here the checker detected Cloudflare, so the instructions mention its dashboard.
 
 ![Step by step fix instructions with a copyable header snippet](screenshots/04-fix-steps.png)
 
-To send the results to a client or your host, use **Copy action plan** or **Download .md** in the checklist. The downloaded file includes the date, findings and suggested steps. You can open it in a text editor.
+To send results to a client or your host, use **Print / Save PDF**, **Copy Markdown**, or **Download .md**. The PDF layout is a white-label cybersecurity-style report: prepared-by branding, check time, Focus first, detailed findings, and coverage. It is a point-in-time passive check, not a security certification.
 
-**Share Result** shares a link to the checker, not a saved report. A `localhost` link points to the recipient's own computer, so send the file instead if you're running it locally.
+**Share Result** shares a link to the checker, not a saved report. A `localhost` link points to the recipient's own computer, so send the PDF or Markdown file instead if you're running it locally.
 
 ![The action checklist with copy and download buttons](screenshots/05-action-checklist.png)
 
@@ -101,7 +103,7 @@ The checks use live data, so results can change between runs. The explanations c
 
 ## Quick check vs Full check
 
-Start with **Quick check** for the usual 11 checks. **Full check** adds three more: DNS propagation, traceroute and HTTP/HTTPS reachability. It takes longer, but the DNS comparison can be useful after a hosting move.
+Start with **Quick check** for the usual 11 checks. **Full check** adds three more: DNS propagation, traceroute and HTTP/HTTPS reachability. Those results are turned into findings when they matter (for example split DNS answers, or HTTPS not answering). Traceroute loss is often inconclusive because many networks block ICMP.
 
 ## Other ways to run it
 
@@ -228,19 +230,14 @@ Running the checker locally doesn't keep lookups offline. Only check public site
 - Some domain endings don't publish WHOIS or RDAP data, so the expiry date can be missing.
 - The advice is generic for the stack it detects. Check it against your own setup before you change production.
 
-## Other tools in here
-
-The site also includes about 30 small standalone tools that share the same code: DNS lookup, WHOIS, header inspector, SSL checker, MX validator, reverse IP, traceroute, a JWT decoder, a JSON formatter, a regex tester, a password generator and more. They are under `html/` in folders named after the tool, and the home page has a list.
-
-The separate Public Name Map needs `pdo_sqlite`. The website health check doesn't.
-
 ## What is where
 
 ```
-html/                      the whole website (PHP, HTML, CSS, JS, no build step)
-html/api/index.php         the API every tool talks to
+html/                      the website (PHP, HTML, CSS, JS, no build step)
+html/api/index.php         the API the checker talks to
 html/api/lib/              checks, rules and helpers
-html/api/lib/sie/          the explanation engine and its 30 knowledge entries
+html/api/lib/sie/          the explanation engine and knowledge entries
+html/assets/health-report.* branded Focus-first report + Print/PDF helpers
 scripts/check-domain.php   the command line runner
 tests/                     test scripts, no test framework needed
 nginx/                     the Nginx config used by Docker
@@ -248,15 +245,15 @@ nginx/                     the Nginx config used by Docker
 
 ## Tests
 
-No Composer and no test framework. Each file is a plain PHP script that exits with an error if something fails.
+No Composer and no test framework. Each PHP file exits with an error if something fails. The branded report model also has a small Node fixture test.
 
 ```bash
 php tests/public-dns-test.php
 php tests/sie/check-integrity.php
 php tests/sie/run.php
 php tests/sie/integration.php
-php tests/surface-map-test.php
 php tests/client-ip-test.php
+node tests/health-report-model-test.mjs
 ```
 
 ## Contributing

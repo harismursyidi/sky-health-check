@@ -562,5 +562,88 @@ return [
             'finding' => fn($data) => (int) ($data['total'] ?? count($data['subdomains'] ?? [])) . ' common public subdomains resolved in DNS.',
             'recommend' => 'Review public subdomains periodically and remove DNS records for any retired services.',
         ],
+
+        // ── Full-profile interpretations of existing module data (no new probes) ──
+        [
+            'id' => 'website_unreachable',
+            'module' => 'ports',
+            'severity' => 'critical',
+            'concept' => 'open_ports',
+            'check' => function ($data) {
+                $open = [];
+                foreach ($data['open_ports'] ?? [] as $row) {
+                    if (isset($row['port'])) {
+                        $open[(int) $row['port']] = true;
+                    }
+                }
+                return empty($open[80]) && empty($open[443]);
+            },
+            'finding' => 'Neither HTTP (port 80) nor HTTPS (port 443) answered from this checker, so the website looks unreachable on the public web.',
+            'recommend' => 'Confirm DNS points at the live host and that ports 80/443 are open on the firewall, load balancer, or CDN.',
+        ],
+        [
+            'id' => 'https_unreachable',
+            'module' => 'ports',
+            'severity' => 'high',
+            'concept' => 'open_ports',
+            'check' => function ($data) {
+                $open = [];
+                foreach ($data['open_ports'] ?? [] as $row) {
+                    if (isset($row['port'])) {
+                        $open[(int) $row['port']] = true;
+                    }
+                }
+                // Only raise when HTTP still answers — otherwise website_unreachable covers it.
+                return !empty($open[80]) && empty($open[443]);
+            },
+            'finding' => 'HTTP (port 80) answered, but HTTPS (port 443) did not. Visitors expecting a secure connection may be blocked.',
+            'recommend' => 'Open port 443 on the host or CDN, install a TLS certificate, and redirect HTTP to HTTPS once HTTPS works.',
+        ],
+        [
+            'id' => 'dns_propagation_inconsistent',
+            'module' => 'dns_propagation',
+            'severity' => 'medium',
+            'concept' => 'dns_propagation',
+            'check' => fn($data) => ($data['propagation']['status'] ?? '') === 'partial',
+            'finding' => function ($data) {
+                $msg = trim((string) ($data['propagation']['message'] ?? ''));
+                return $msg !== ''
+                    ? ('DNS answers are split across public resolvers: ' . $msg)
+                    : 'Public DNS resolvers do not all return the same A record yet.';
+            },
+            'recommend' => 'Confirm the authoritative DNS record, wait for the previous TTL to expire, then re-check until resolvers agree.',
+        ],
+        [
+            'id' => 'dns_propagation_incomplete',
+            'module' => 'dns_propagation',
+            'severity' => 'low',
+            'concept' => 'dns_propagation',
+            'check' => fn($data) => ($data['propagation']['status'] ?? '') === 'pending',
+            'finding' => function ($data) {
+                $msg = trim((string) ($data['propagation']['message'] ?? ''));
+                return $msg !== ''
+                    ? $msg
+                    : 'No public resolvers returned A records yet — DNS may still be propagating or the name may not exist.';
+            },
+            'recommend' => 'Verify the A/AAAA record exists at your DNS host. If you just published it, wait for TTL expiry and re-run a Full check.',
+        ],
+        [
+            'id' => 'network_path_high_loss',
+            'module' => 'traceroute',
+            'severity' => 'low',
+            'concept' => 'network_path',
+            'check' => function ($data) {
+                $loss = (int) ($data['packet_loss'] ?? 0);
+                $hops = (int) ($data['total_hops'] ?? 0);
+                // High * rates are often ICMP filtering, not an outage. Keep this low/inconclusive.
+                return $hops > 0 && $loss >= 40;
+            },
+            'finding' => function ($data) {
+                $loss = (int) ($data['packet_loss'] ?? 0);
+                $hops = (int) ($data['total_hops'] ?? 0);
+                return "Traceroute reported about {$loss}% non-responding hops out of {$hops}. Many networks block ICMP, so this alone does not prove the site is down.";
+            },
+            'recommend' => 'If HTTPS loads normally, treat this as inconclusive. If the site is also unreachable, share the traceroute with your host.',
+        ],
     ],
 ];

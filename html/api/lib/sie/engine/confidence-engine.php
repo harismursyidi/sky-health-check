@@ -43,6 +43,8 @@ function sieConceptModuleMap(): array {
         'subdomain_exposure' => 'subdomains',
         'dangling_dns' => 'subdomains',
         'open_ports' => 'ports',
+        'dns_propagation' => 'dns_propagation',
+        'network_path' => 'traceroute',
         'dns_a_record' => 'dns',
         'dnssec' => 'dns',
         'caa' => 'dns',

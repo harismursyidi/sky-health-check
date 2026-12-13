@@ -1048,19 +1048,19 @@
   // Warm paper, forest and copper. Deliberately not the navy-and-teal
   // look used by other security reports.
   var C = {
-    navy: [28, 26, 23],
-    navy2: [28, 26, 23],
-    navy3: [28, 26, 23],
-    teal: [28, 26, 23],
-    tealDark: [90, 84, 76],
-    ink: [28, 25, 23],
-    slate: [68, 64, 60],
-    muted: [120, 113, 108],
-    faint: [168, 162, 154],
-    line: [226, 220, 208],
-    soft: [246, 243, 236],
-    code: [243, 238, 230],
-    paper: [255, 252, 247],
+    navy: [15, 39, 68],
+    navy2: [23, 55, 94],
+    navy3: [15, 39, 68],
+    teal: [37, 99, 235],
+    tealDark: [29, 78, 216],
+    ink: [15, 23, 42],
+    slate: [51, 65, 85],
+    muted: [100, 116, 139],
+    faint: [148, 163, 184],
+    line: [214, 222, 232],
+    soft: [241, 245, 249],
+    code: [241, 245, 249],
+    paper: [244, 247, 251],
     white: [255, 255, 255],
     sand: [232, 214, 186],
     critical: [190, 18, 60],
@@ -1105,7 +1105,7 @@
     var H = 297;
     var M = 18;
     var CW = W - 2 * M;
-    var TOP = 30;
+    var TOP = 20;
     var BOTTOM = H - 22;
     var PT = 0.3528;
     var brand = snapshot.brand || {};
@@ -1114,6 +1114,8 @@
     var st = { y: TOP, dry: false, bar: null };
     var logo = null;
     var indexSlots = [];
+    var sectionSlots = [];
+    var sectionPages = {};
     var findingPages = {};
     var pageSection = {};
     var currentSection = '';
@@ -1174,7 +1176,10 @@
 
     function markSection(name) {
       currentSection = name;
-      if (!st.dry) pageSection[pageNo()] = name;
+      if (!st.dry) {
+        pageSection[pageNo()] = name;
+        if (name && !sectionPages[name]) sectionPages[name] = pageNo();
+      }
     }
 
     function newPage() {
@@ -1324,13 +1329,13 @@
           put(num, M, st.y, { charSpace: 0.5 });
           st.y += 5;
         }
-        font(16, 'bold');
+        font(14, 'bold');
         color(C.navy);
         put(title, M, st.y);
-        st.y += 7;
+        st.y += 6;
         if (!st.dry) {
-          stroke(C.ink);
-          doc.setLineWidth(0.4);
+          stroke(C.navy);
+          doc.setLineWidth(0.5);
           doc.line(M, st.y, M + CW, st.y);
         }
         st.y += 5;
@@ -1367,154 +1372,255 @@
 
     /* ----- cover ----- */
 
-    var band = [44, 40, 36];
-    var clay = [196, 149, 108];
-
     function cover() {
       fill(C.paper);
       doc.rect(0, 0, W, H, 'F');
-      fill(band);
-      doc.rect(0, 0, W, 158, 'F');
-      fill(clay);
-      doc.rect(0, 158, W, 1.4, 'F');
+      fill(C.navy);
+      doc.rect(0, 0, W, 32, 'F');
+      fill(C.teal);
+      doc.rect(0, 32, W, 1.1, 'F');
 
       var nameX = M;
       if (logo) {
-        var fitted = fitLogo(36, 12);
+        var fitted = fitLogo(28, 10);
         fill(C.white);
-        doc.roundedRect(M, 18, fitted.w + 8, 20, 1.4, 1.4, 'F');
-        drawLogo(M + 4, 22, fitted.w, 12);
-        nameX = M + fitted.w + 14;
+        doc.roundedRect(M, 8, fitted.w + 6, 16, 1.2, 1.2, 'F');
+        drawLogo(M + 3, 11, fitted.w, 10);
+        nameX = M + fitted.w + 11;
       }
       if (company) {
-        font(7, 'bold');
-        color(clay);
-        put('PREPARED BY', nameX, 20, { charSpace: 0.6 });
-        font(13, 'bold');
+        font(6.5, 'bold');
+        color([147, 197, 253]);
+        put('PREPARED BY', nameX, 9, { charSpace: 0.45 });
+        font(11, 'bold');
         color(C.white);
-        var who = wrap(company, 13, 'bold', W - M - nameX - 36);
-        put(who[0] || '', nameX, 26);
-        if (who[1]) put(who[1], nameX, 32);
+        put((wrap(company, 11, 'bold', 100)[0] || ''), nameX, 15);
+      } else {
+        font(11, 'bold');
+        color(C.white);
+        put('Website health assessment', nameX, 12);
       }
       font(8, 'normal');
-      color(clay);
-      doc.text(pdfText(formatLongDate(snapshot.startedAt) || ''), W - M, 22, { align: 'right', baseline: 'top' });
+      color([191, 219, 254]);
+      doc.text(pdfText(formatLongDate(snapshot.startedAt) || ''), W - M, 12, { align: 'right', baseline: 'top' });
 
+      st.y = 44;
       font(8, 'bold');
-      color(clay);
-      put('WEBSITE HEALTH ASSESSMENT', M, 62, { charSpace: 0.8 });
-      var dSize = 32;
-      var dLines = wrap(domain, dSize, 'bold', CW);
-      while (dSize > 16 && dLines.length > 2) {
-        dSize -= 1;
-        dLines = wrap(domain, dSize, 'bold', CW);
-      }
-      font(dSize, 'bold');
-      color(C.white);
-      dLines.forEach(function (ln, i) { put(ln, M, 74 + i * (dSize * 0.42)); });
-      var afterDomain = 74 + dLines.length * (dSize * 0.42) + 4;
-      font(11, 'normal');
-      color([220, 210, 198]);
-      put(snapshot.profileLabel + '  ·  ' + snapshot.coverage.completed + ' of ' + snapshot.coverage.requested + ' checks completed', M, afterDomain);
+      color(C.teal);
+      put('WEBSITE HEALTH ASSESSMENT', M, st.y, { charSpace: 0.6 });
+      st.y += 7;
+      font(20, 'bold');
+      color(C.navy);
+      put('Assessment report', M, st.y);
+      st.y += 9;
+      var dSize = 13;
+      while (dSize > 9 && width(domain, dSize, 'bold', 'courier') > CW) dSize -= 0.4;
+      font(dSize, 'bold', 'courier');
+      color(C.ink);
+      put(domain, M, st.y);
+      st.y += 9;
 
       var head = snapshot.headline;
-      st.y = 174;
-      font(8, 'bold');
-      color(C.muted);
-      put('RESULT', M, st.y, { charSpace: 0.5 });
-      st.y += 7;
-      fill(head.severity ? sevColor(head.severity) : C.pass);
-      doc.rect(M, st.y + 1.2, 3.2, 3.2, 'F');
-      font(16, 'bold');
-      color(C.ink);
-      put(head.text, M + 7, st.y);
-      st.y += 14;
-
-      var tileW = (CW - 9) / 4;
-      SEV_ORDER.forEach(function (sev, i) {
-        var tx = M + i * (tileW + 3);
-        font(22, 'bold');
-        color(snapshot.counts[sev] ? C.ink : C.faint);
-        put(String(snapshot.counts[sev]), tx, st.y);
-        fill(sevColor(sev));
-        doc.rect(tx, st.y + 10, 14, 0.9, 'F');
-        font(7.5, 'bold');
-        color(C.muted);
-        put(severityLabel(sev).toUpperCase(), tx, st.y + 13.5, { charSpace: 0.4 });
-      });
-      st.y += 24;
-      if (snapshot.counts.informational) {
-        font(8.5, 'normal');
-        color(C.muted);
-        put(plural(snapshot.counts.informational, 'further note') + ', recorded only. No change required on its own.', M, st.y);
+      var cardH = 20;
+      if (!st.dry) {
+        fill(C.white);
+        stroke(C.line);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(M, st.y, CW, cardH, 1.4, 1.4, 'FD');
+        fill(head.severity ? sevColor(head.severity) : C.pass);
+        doc.rect(M, st.y, 1.5, cardH, 'F');
       }
+      font(7, 'bold');
+      color(C.muted);
+      put('RESULT', M + 6, st.y + 3.5, { charSpace: 0.4 });
+      font(12, 'bold');
+      color(C.navy);
+      put(head.text, M + 6, st.y + 9);
+      st.y += cardH + 4;
 
-      fill(band);
-      doc.rect(0, 236, W, 61, 'F');
+      var gap = 3;
+      var tw = (CW - 3 * gap) / 4;
+      var th = 22;
+      SEV_ORDER.forEach(function (sev, i) {
+        var tx = M + i * (tw + gap);
+        if (!st.dry) {
+          fill(C.white);
+          stroke(C.line);
+          doc.setLineWidth(0.3);
+          doc.roundedRect(tx, st.y, tw, th, 1.3, 1.3, 'FD');
+          fill(sevColor(sev));
+          doc.rect(tx, st.y, tw, 1.2, 'F');
+        }
+        font(15, 'bold');
+        color(snapshot.counts[sev] ? C.navy : C.faint);
+        put(String(snapshot.counts[sev]), tx + 4, st.y + 4.5);
+        font(7, 'bold');
+        color(C.muted);
+        put(severityLabel(sev).toUpperCase(), tx + 4, st.y + 13.5, { charSpace: 0.35 });
+      });
+      st.y += th + 5;
+
       var cov = snapshot.coverage;
-      var cells = [
-        ['Assessment date', formatLongDate(snapshot.startedAt) || '-'],
-        ['Time of check', formatTimeUtc(snapshot.startedAt) || '-'],
-        ['Check profile', snapshot.profileLabel],
-        ['Checks completed', cov.completed + ' of ' + cov.requested],
+      var facts = [
+        ['Date', formatLongDate(snapshot.startedAt) || '-'],
+        ['Time', formatTimeUtc(snapshot.startedAt) || '-'],
+        ['Profile', snapshot.profileLabel],
+        ['Checks', cov.completed + ' of ' + cov.requested],
         ['Duration', formatDuration(snapshot.durationMs)],
         ['Report ID', snapshot.investigationId || '-']
       ];
-      var colW = CW / 3;
-      cells.forEach(function (cell, i) {
-        var cx = M + (i % 3) * colW;
-        var cy = 246 + Math.floor(i / 3) * 16;
-        font(6.5, 'bold');
-        color(clay);
-        put(cell[0].toUpperCase(), cx, cy, { charSpace: 0.4 });
-        var mono = cell[0] === 'Report ID';
-        var vs = 10;
-        while (vs > 6.5 && width(cell[1], vs, 'bold', mono ? 'courier' : 'helvetica') > colW - 6) vs -= 0.4;
-        font(vs, 'bold', mono ? 'courier' : 'helvetica');
-        color(C.white);
-        put(cell[1], cx, cy + 4.4);
+      var rowsN = Math.ceil(facts.length / 2);
+      var factH = 6 + rowsN * 11;
+      var fy = st.y;
+      if (!st.dry) {
+        fill(C.white);
+        stroke(C.line);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(M, fy, CW, factH, 1.4, 1.4, 'FD');
+      }
+      facts.forEach(function (cell, i) {
+        var cx = M + 6 + (i % 2) * (CW / 2);
+        var cy = fy + 4.5 + Math.floor(i / 2) * 11;
+        font(7, 'bold');
+        color(C.muted);
+        put(cell[0].toUpperCase(), cx, cy, { charSpace: 0.3 });
+        font(9, 'bold', cell[0] === 'Report ID' ? 'courier' : 'helvetica');
+        color(C.ink);
+        put(cell[1], cx + 22, cy);
       });
-      font(7.5, 'normal');
-      color([196, 186, 176]);
-      var dl = wrap(snapshot.disclaimer, 7.5, 'normal', CW);
-      dl.forEach(function (ln, i) { put(ln, M, 282 + i * 3.3); });
+      st.y = fy + factH + 6;
+
+      font(7.5, 'bold');
+      color(C.teal);
+      put('HOW THIS REPORT IS ORGANISED', M, st.y, { charSpace: 0.4 });
+      st.y += 6;
+      [
+        ['01', 'Contents', 'Next page. Every finding, with the page it starts on.'],
+        ['02', 'Findings', 'The same four fields each time: Found, Change, Example, Confirm.'],
+        ['03', 'Check results', 'Every check, the value returned, and the status.']
+      ].forEach(function (row) {
+        font(9, 'bold', 'courier');
+        color(C.teal);
+        put(row[0], M, st.y);
+        font(9.5, 'bold');
+        color(C.navy);
+        put(row[1], M + 12, st.y);
+        font(9, 'normal');
+        color(C.slate);
+        put(row[2], M + 40, st.y);
+        st.y += 6.5;
+      });
+      st.y += 3;
+      var levels = [
+        ['Critical', 'The site, certificate, or domain is broken. Act now.'],
+        ['High', 'Likely to cause a problem soon. Act within days.'],
+        ['Medium', 'Weakens security or reliability. Schedule a fix.'],
+        ['Low', 'Hardening. Deal with it when convenient.']
+      ];
+      var boxH = 8 + levels.length * 6;
+      if (!st.dry) {
+        fill(C.white);
+        stroke(C.line);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(M, st.y, CW, boxH, 1.4, 1.4, 'FD');
+      }
+      levels.forEach(function (row, i) {
+        var cy = st.y + 4 + i * 6;
+        font(8, 'bold');
+        color(sevColor(row[0].toLowerCase()));
+        put(row[0], M + 4, cy);
+        font(8, 'normal');
+        color(C.slate);
+        put(row[1], M + 26, cy);
+      });
+      st.y += boxH;
+
+      var foot = st.y + 8;
+      fill(C.navy);
+      doc.rect(0, foot, W, H - foot, 'F');
+      font(7.2, 'normal');
+      color([191, 219, 254]);
+      wrap(snapshot.disclaimer, 7.2, 'normal', CW).slice(0, 2).forEach(function (ln, i) {
+        put(ln, M, foot + 6 + i * 3.4);
+      });
     }
 
     function contentsPage() {
       markSection('Contents');
-      sectionTitle('', 'Contents', 'Findings are listed in the order to read them. The page number is where each one starts.', 16);
-      var listed = (snapshot.lists && snapshot.lists.all) || [];
+      sectionTitle('', 'Contents', 'Use the page number to open a finding. Every finding uses the same four fields.', 12);
+      var keys = [
+        ['Found', 'What the check returned.'],
+        ['Change', 'What to do, in order.'],
+        ['Example', 'A configuration you can copy.'],
+        ['Confirm', 'The command that shows the fix worked.']
+      ];
+      var kw = (CW - 6) / 2;
+      keys.forEach(function (k, i) {
+        var cx = M + (i % 2) * (kw + 6);
+        var cy = st.y + Math.floor(i / 2) * 8;
+        font(8, 'bold');
+        color(C.teal);
+        put(k[0].toUpperCase(), cx, cy, { charSpace: 0.3 });
+        font(8, 'normal');
+        color(C.slate);
+        put(k[1], cx + 22, cy);
+      });
+      st.y += 20;
+
+      font(11, 'bold');
+      color(C.navy);
+      put('Findings', M, st.y);
+      st.y += 5;
       indexRight = M + CW;
-      font(8, 'bold');
-      color(C.muted);
-      put('No.', M, st.y);
-      put('Finding', M + 16, st.y);
-      put('Severity', M + CW - 36, st.y);
-      put('Page', indexRight, st.y, { align: 'right' });
-      st.y += 3;
-      stroke(C.ink);
-      doc.setLineWidth(0.3);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 4;
+      fill(C.navy);
+      doc.rect(M, st.y, CW, 7, 'F');
+      font(7, 'bold');
+      color(C.white);
+      put('NO.', M + 2, st.y + 2, { charSpace: 0.3 });
+      put('FINDING', M + 16, st.y + 2, { charSpace: 0.3 });
+      put('SEVERITY', M + CW - 42, st.y + 2, { charSpace: 0.3 });
+      put('PAGE', M + CW - 2, st.y + 2, { align: 'right', charSpace: 0.3 });
+      st.y += 7;
+      var listed = (snapshot.lists && snapshot.lists.all) || [];
       if (!listed.length) {
         para('No issues found in completed checks.', { size: 10, color: C.slate });
-        return;
       }
-      listed.forEach(function (item) {
-        ensure(7);
-        indexSlots.push({ y: st.y, ref: item.ref, page: pageNo() });
-        font(8.5, 'normal', 'courier');
+      listed.forEach(function (item, idx) {
+        ensure(7.2);
+        if (idx % 2 === 1 && !st.dry) {
+          fill(C.soft);
+          doc.rect(M, st.y, CW, 7.2, 'F');
+        }
+        indexSlots.push({ y: st.y + 1.8, ref: item.ref, page: pageNo() });
+        font(8, 'normal', 'courier');
         color(C.muted);
-        put(item.ref, M, st.y);
-        font(10, 'normal');
+        put(item.ref, M + 2, st.y + 1.8);
+        font(9, 'normal');
         color(C.ink);
         var name = titleFor(item);
-        while (width(name, 10) > CW - 64 && name.length > 8) name = name.slice(0, -2);
+        while (width(name, 9) > CW - 68 && name.length > 8) name = name.slice(0, -2);
         if (name !== titleFor(item)) name += '...';
-        put(name, M + 16, st.y);
-        font(9, 'bold');
+        put(name, M + 16, st.y + 1.8);
+        font(8.5, 'bold');
         color(item.informational ? C.muted : sevColor(item.severity));
-        put(item.informational ? 'Note' : severityLabel(item.severity), M + CW - 36, st.y);
+        put(item.informational ? 'Note' : severityLabel(item.severity), M + CW - 42, st.y + 1.8);
+        st.y += 7.2;
+      });
+      stroke(C.line);
+      doc.setLineWidth(0.3);
+      doc.line(M, st.y, M + CW, st.y);
+      st.y += 10;
+
+      font(11, 'bold');
+      color(C.navy);
+      put('Also in this report', M, st.y);
+      st.y += 6;
+      ['Check results', 'Checks run'].forEach(function (name) {
+        ensure(8);
+        sectionSlots.push({ y: st.y, name: name, page: pageNo() });
+        font(10, 'normal');
+        color(C.ink);
+        put(name, M, st.y);
         st.y += 7;
       });
     }
@@ -1523,6 +1629,7 @@
 
     function postureTable() {
       if (!snapshot.posture.length) return;
+      newPage();
       markSection('Check results');
       st.y += 4;
       sectionTitle('', 'Check results', 'A pass is a check that returned nothing the rules flag.', 24);
@@ -1531,18 +1638,16 @@
       var h = lineH(size, 1.35);
 
       function header() {
-        font(8, 'bold');
-        color(C.muted);
+        fill(C.navy);
+        doc.rect(M, st.y, CW, 7, 'F');
+        font(7, 'bold');
+        color(C.white);
         var hx = M;
-        ['Area', 'Check', 'Result', 'Status'].forEach(function (t, i) {
-          put(t, hx, st.y);
+        ['AREA', 'CHECK', 'RESULT', 'STATUS'].forEach(function (t, i) {
+          put(t, hx + 2, st.y + 2, { charSpace: 0.3 });
           hx += cols[i];
         });
-        st.y += 3.2;
-        stroke(C.ink);
-        doc.setLineWidth(0.35);
-        doc.line(M, st.y, M + CW, st.y);
-        st.y += 2.6;
+        st.y += 7;
       }
 
       ensure(20);
@@ -1588,55 +1693,50 @@
     /* ----- detailed findings ----- */
 
     function findingBlock(item) {
-      var x = M + 4;
-      var w = CW - 6;
+      var labelX = M + 3;
+      var x = M + 26;
+      var w = CW - 28;
       var sevWord = item.informational ? 'Note' : severityLabel(item.severity);
       if (confidenceOf(item) === 'partial') sevWord += ', partial';
 
       function field(title, fn) {
-        ensure(12);
-        font(8, 'bold');
-        color(C.tealDark);
-        put(title, x, st.y);
-        st.y += 4.4;
-        fn();
-      }
-
-      if (st.y > TOP + 10) {
         ensure(8);
-        stroke(C.line);
-        doc.setLineWidth(0.25);
-        if (!st.dry) doc.line(M, st.y, M + CW, st.y);
-        st.y += 4;
+        var y0 = st.y;
+        font(7, 'bold');
+        color(C.teal);
+        put(title.toUpperCase(), labelX, y0, { charSpace: 0.3 });
+        fn();
+        if (st.y < y0 + 5) st.y = y0 + 5;
+        st.y += 1.5;
       }
 
-      var head = function () {
-        font(8, 'bold', 'courier');
-        color(C.muted);
-        put(item.ref, x, st.y);
-        font(8, 'bold');
-        color(item.informational ? C.info : sevColor(item.severity));
-        put(sevWord, x + 14, st.y);
-        var area = areaFor(item);
-        if (area) {
-          font(8, 'normal');
-          color(C.muted);
-          put(area, M + CW - 2, st.y, { align: 'right' });
-        }
-        st.y += 5.5;
-        wrap(titleFor(item), 12.5, 'bold', w).forEach(function (ln) {
-          font(12.5, 'bold');
-          color(C.navy);
-          put(ln, x, st.y);
-          st.y += lineH(12.5, 1.25);
-        });
-        st.y += 1.5;
-      };
-
-      ensure(measure(head) + 16);
+      ensure(32);
       openFinding = { ref: item.ref, title: titleFor(item) };
       if (!st.dry) findingPages[item.ref] = pageNo();
-      head();
+      if (!st.dry) {
+        fill(C.soft);
+        stroke(C.line);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(M, st.y, CW, 14, 1.2, 1.2, 'FD');
+        fill(item.informational ? C.info : sevColor(item.severity));
+        doc.rect(M, st.y, 1.5, 14, 'F');
+      }
+      font(8, 'bold', 'courier');
+      color(C.muted);
+      put(item.ref, M + 4, st.y + 2);
+      font(8, 'bold');
+      color(item.informational ? C.info : sevColor(item.severity));
+      put(sevWord.toUpperCase(), M + CW - 3, st.y + 2, { align: 'right', charSpace: 0.3 });
+      var area = areaFor(item);
+      if (area) {
+        font(7.5, 'normal');
+        color(C.muted);
+        put(area, M + CW - 3, st.y + 7.5, { align: 'right' });
+      }
+      font(11, 'bold');
+      color(C.navy);
+      put(wrap(titleFor(item), 11, 'bold', CW - 52)[0] || '', M + 4, st.y + 7);
+      st.y += 18;
 
       var lines = returnedLines(item);
       if (lines.length) field('Found', function () { bullets(lines, x, { size: 9 }); });
@@ -1686,8 +1786,7 @@
     }
 
     function detailedFindings() {
-      if (st.y > TOP + 90) newPage();
-      else if (st.y > TOP + 4) st.y += 6;
+      newPage();
       markSection('Findings');
       sectionTitle('', 'Findings', 'Numbers match the contents list.', 18);
       if (!snapshot.lists.all.length) {
@@ -1707,16 +1806,14 @@
       var cols = [44, CW - 44 - 26, 26];
       var size = 8.4;
       var h = lineH(size, 1.35);
-      font(8, 'bold');
-      color(C.muted);
-      put('Check', M, st.y);
-      put('What it covers', M + cols[0], st.y);
-      put('Status', M + cols[0] + cols[1], st.y);
-      st.y += 3.2;
-      stroke(C.ink);
-      doc.setLineWidth(0.35);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 2.6;
+      fill(C.navy);
+      doc.rect(M, st.y, CW, 7, 'F');
+      font(7, 'bold');
+      color(C.white);
+      put('CHECK', M + 2, st.y + 2, { charSpace: 0.3 });
+      put('WHAT IT COVERS', M + cols[0] + 2, st.y + 2, { charSpace: 0.3 });
+      put('STATUS', M + cols[0] + cols[1] + 2, st.y + 2, { charSpace: 0.3 });
+      st.y += 7;
       cov.requestedIds.forEach(function (id, idx) {
         var m = MODULES[id] || { label: humanizeId(id), covers: '' };
         var ls = wrap(m.covers, size, 'normal', cols[1] - 5);
@@ -1780,15 +1877,14 @@
       var total = doc.getNumberOfPages();
       for (var p = 2; p <= total; p++) {
         doc.setPage(p);
+        fill(C.navy);
+        doc.rect(0, 0, W, 12, 'F');
         font(8, 'bold');
-        color(C.ink);
-        put(domain, M, 11.2);
-        font(8, 'normal');
-        color(C.muted);
-        doc.text(pdfText(company || 'Health check'), W - M, 11.4, { align: 'right', baseline: 'top' });
-        stroke(C.ink);
-        doc.setLineWidth(0.35);
-        doc.line(M, 18, W - M, 18);
+        color(C.white);
+        put(domain, M, 3.2);
+        font(7.5, 'normal');
+        color([191, 219, 254]);
+        doc.text(pdfText(pageSection[p] || company || 'Assessment'), W - M, 3.4, { align: 'right', baseline: 'top' });
 
         stroke(C.line);
         doc.setLineWidth(0.3);
@@ -1813,7 +1909,15 @@
         if (!n) return;
         doc.setPage(slot.page || 2);
         font(9, 'bold');
-        color(C.ink);
+        color(C.navy);
+        put(String(n), indexRight, slot.y, { align: 'right' });
+      });
+      sectionSlots.forEach(function (slot) {
+        var n = sectionPages[slot.name];
+        if (!n) return;
+        doc.setPage(slot.page || 2);
+        font(9, 'bold');
+        color(C.navy);
         put(String(n), indexRight, slot.y, { align: 'right' });
       });
     }

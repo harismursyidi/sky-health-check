@@ -24,14 +24,14 @@
 
 :root {
 
-  --hr-navy: #1c1a17;
-  --hr-slate: #44403c;
-  --hr-muted: #78716c;
-  --hr-line: #e4dfd6;
-  --hr-paper: #f7f4ef;
-  --hr-soft: #f7f4ef;
-  --hr-teal: #1c1a17;
-  --hr-teal-soft: #f4f1ea;
+  --hr-navy: #0f2744;
+  --hr-slate: #334155;
+  --hr-muted: #64748b;
+  --hr-line: #d6dee8;
+  --hr-paper: #f4f7fb;
+  --hr-soft: #f1f5f9;
+  --hr-teal: #2563eb;
+  --hr-teal-soft: #dbeafe;
   --hr-crit: #9f1239;
   --hr-high: #c2410c;
   --hr-med: #a16207;

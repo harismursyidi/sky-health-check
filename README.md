@@ -65,8 +65,8 @@ Here the checker detected Cloudflare, so the instructions mention its dashboard.
 
 To send results to a client or your host, use **Open PDF**, **Copy Markdown**, or **Download .md**. Open PDF builds an A4 report and opens it in a new browser tab. It has:
 
-- a cover page with your name and logo, the domain, the result, severity counts, and the check details;
-- a contents page listing every finding with the page it starts on;
+- a cover page with your name and logo, the domain, the result, a severity chart, and the check details;
+- a contents page listing every finding with the page it starts on, and a by-category breakdown;
 - a table of every completed check and the value it returned;
 - each finding as the probe output, the change to make, an example where one exists, and a `curl` or `dig` command to recheck;
 - the list of checks that ran, and the limits of a passive check.

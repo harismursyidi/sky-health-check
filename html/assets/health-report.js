@@ -9,6 +9,7 @@
 
   var SEV_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
   var SEV_ORDER = ['critical', 'high', 'medium', 'low'];
+  var SEV_HINTS = { critical: 'act now', high: 'act in days', medium: 'schedule it', low: 'hardening' };
   var BRAND_KEY = 'skyHealthReportBrand';
 
   var CONCEPT_LABELS = {
@@ -1268,6 +1269,57 @@
       }
     }
 
+    // One filled pie slice, drawn as a polygon (centre, then points walked
+    // around the arc). jsPDF has no native arc primitive, so the arc is
+    // approximated with a point every ~4 degrees, which is smooth at print
+    // size.
+    function pieSlice(cx, cy, r, a0, a1, c) {
+      if (st.dry || a1 <= a0) return;
+      fill(c);
+      var steps = Math.max(1, Math.ceil((a1 - a0) / 4));
+      var deltas = [];
+      var px = cx, py = cy;
+      for (var i = 0; i <= steps; i++) {
+        var a = (a0 + (a1 - a0) * (i / steps)) * Math.PI / 180;
+        var nx = cx + r * Math.cos(a);
+        var ny = cy + r * Math.sin(a);
+        deltas.push([nx - px, ny - py]);
+        px = nx; py = ny;
+      }
+      doc.lines(deltas, cx, cy, [1, 1], 'F', true);
+    }
+
+    // A severity breakdown drawn as a donut, with the total in the middle.
+    // This is the cover's one chart, standing in for the old text-heavy
+    // tiles and definitions paragraph.
+    function severityDonut(cx, cy, r, innerR) {
+      var total = SEV_ORDER.reduce(function (n, sev) { return n + (snapshot.counts[sev] || 0); }, 0);
+      if (!st.dry) {
+        if (!total) {
+          fill(C.pass);
+          doc.circle(cx, cy, r, 'F');
+        } else {
+          var a0 = -90;
+          SEV_ORDER.forEach(function (sev) {
+            var n = snapshot.counts[sev] || 0;
+            if (!n) return;
+            var sweep = 360 * n / total;
+            pieSlice(cx, cy, r, a0, a0 + sweep, sevColor(sev));
+            a0 += sweep;
+          });
+        }
+        fill(C.paper);
+        doc.circle(cx, cy, innerR, 'F');
+      }
+      font(16, 'bold', 'times');
+      color(C.ink);
+      var totalTxt = String(total);
+      doc.text(pdfText(totalTxt), cx, cy - 1, { align: 'center', baseline: 'middle' });
+      font(6.6, 'bold');
+      color(C.muted);
+      doc.text(total === 1 ? 'ISSUE' : 'ISSUES', cx, cy + 4.2, { align: 'center', baseline: 'middle', charSpace: 0.3 });
+    }
+
     function codeBox(lines, x, w) {
       var size = 7.6;
       var pad = 3;
@@ -1422,8 +1474,8 @@
       fill(C.teal);
       doc.rect(0, bandH, W, 0.8, 'F');
 
-      /* ----- result + severity bar (plain text and colour, no cards) ----- */
-      st.y = bandH + 14;
+      /* ----- result, as a short line above the chart ----- */
+      st.y = bandH + 13;
       var head = snapshot.headline;
       font(7.5, 'bold');
       color(C.muted);
@@ -1433,47 +1485,31 @@
       font(13.5, 'bold', 'times');
       color(C.ink);
       put(head.text, M + 5, st.y);
-      st.y += 12;
+      st.y += 13;
 
-      var total = SEV_ORDER.reduce(function (n, sev) { return n + (snapshot.counts[sev] || 0); }, 0);
-      var barH = 4.6;
-      if (!st.dry) {
-        if (!total) {
-          fill(C.pass);
-          doc.rect(M, st.y, CW, barH, 'F');
-        } else {
-          var bx = M;
-          SEV_ORDER.forEach(function (sev) {
-            var n = snapshot.counts[sev] || 0;
-            if (!n) return;
-            var segW = (CW * n) / total;
-            fill(sevColor(sev));
-            doc.rect(bx, st.y, segW, barH, 'F');
-            bx += segW;
-          });
-        }
-      }
-      st.y += barH + 5;
-      var legendW = CW / 4;
+      /* ----- the one chart: a severity donut with a legend beside it ----- */
+      var chartTop = st.y;
+      var r = 20, innerR = 12;
+      var cx = M + r + 1, cy = chartTop + r + 6;
+      severityDonut(cx, cy, r, innerR);
+      var legendX = M + 2 * r + 16;
+      var rowH2 = 13.5;
       SEV_ORDER.forEach(function (sev, i) {
-        var lx = M + i * legendW;
-        dot(sev, lx, st.y + 1, false);
-        font(9.5, 'bold');
+        var ly = chartTop + i * rowH2;
+        dot(sev, legendX, ly + 1.3, false);
+        font(10, 'bold');
         color(C.ink);
-        put(String(snapshot.counts[sev] || 0), lx + 4, st.y - 0.5);
+        put(String(snapshot.counts[sev] || 0), legendX + 5, ly - 1.3);
         font(7, 'bold');
         color(C.muted);
-        put(severityLabel(sev).toUpperCase(), lx + 4, st.y + 5, { charSpace: 0.3 });
+        put(severityLabel(sev).toUpperCase() + '  -  ' + SEV_HINTS[sev], legendX + 5, ly + 4.2, { charSpace: 0.25 });
       });
-      st.y += 12;
-      para('Critical means act now; the site, certificate or domain is broken. High means act within days. Medium is schedule a fix. Low is hardening, for when convenient.',
-        { size: 8.3, color: C.muted, gap: 8 });
+      st.y = chartTop + Math.max(2 * r + 12, 4 * rowH2) + 4;
 
-      /* ----- facts, as a plain two-column list between two rules ----- */
+      /* ----- facts, as a compact single-row strip ----- */
       var cov = snapshot.coverage;
       var facts = [
         ['Date', formatLongDate(snapshot.startedAt) || '-'],
-        ['Time', formatTimeUtc(snapshot.startedAt) || '-'],
         ['Profile', snapshot.profileLabel],
         ['Checks', cov.completed + ' of ' + cov.requested],
         ['Duration', formatDuration(snapshot.durationMs)],
@@ -1483,47 +1519,44 @@
       doc.setLineWidth(0.3);
       doc.line(M, st.y, M + CW, st.y);
       st.y += 7;
-      var rowsN = Math.ceil(facts.length / 2);
+      var fw = CW / facts.length;
       facts.forEach(function (cell, i) {
-        var cx = M + (i % 2) * (CW / 2);
-        var cy = st.y + Math.floor(i / 2) * 9;
-        font(7, 'bold');
+        var cx2 = M + i * fw;
+        var fam = cell[0] === 'Report ID' ? 'courier' : 'helvetica';
+        font(6.6, 'bold');
         color(C.muted);
-        put(cell[0].toUpperCase(), cx, cy, { charSpace: 0.3 });
-        font(9, 'bold', cell[0] === 'Report ID' ? 'courier' : 'helvetica');
+        put(cell[0].toUpperCase(), cx2, st.y, { charSpace: 0.3 });
+        var vSize = 9;
+        while (vSize > 6 && width(cell[1], vSize, 'bold', fam) > fw - 3) vSize -= 0.4;
+        font(vSize, 'bold', fam);
         color(C.ink);
-        put(cell[1], cx + 22, cy);
+        put(cell[1], cx2, st.y + 5);
       });
-      st.y += rowsN * 9 + 2;
+      st.y += 13;
       stroke(C.line);
       doc.line(M, st.y, M + CW, st.y);
-      st.y += 10;
+      st.y += 9;
 
-      /* ----- how to read this report, as plain running lines ----- */
-      font(7.5, 'bold');
-      color(C.muted);
-      put('HOW THIS REPORT IS ORGANISED', M, st.y, { charSpace: 0.4 });
-      st.y += 7;
-      [
-        ['Contents', 'the next page lists every finding with the page it starts on.'],
-        ['Findings', 'four fields each time, Found, Change, Example and Confirm.'],
-        ['Check results', 'every check that ran, what it returned, and its status.']
-      ].forEach(function (row) {
-        var ls = wrap(row[1], 9.3, 'normal', CW - width(row[0] + '  ', 9.3, 'bold'));
-        font(9.3, 'bold');
+      /* ----- how to read this report, as one compact row of three ----- */
+      var guide = [
+        ['Contents', 'next page, with page numbers'],
+        ['Findings', 'Found, Change, Example, Confirm'],
+        ['Check results', 'every check and what it returned']
+      ];
+      var gw = CW / guide.length;
+      guide.forEach(function (g, i) {
+        var gx = M + i * gw;
+        font(9, 'bold');
         color(C.ink);
-        put(row[0], M, st.y);
-        var wx = M + width(row[0] + '  ', 9.3, 'bold');
-        font(9.3, 'normal');
-        color(C.slate);
-        put(ls[0] || '', wx, st.y);
-        st.y += lineH(9.3);
-        for (var i = 1; i < ls.length; i++) { put(ls[i], M, st.y); st.y += lineH(9.3); }
-        st.y += 2.4;
+        put(g[0], gx, st.y);
+        font(7.6, 'normal');
+        color(C.muted);
+        wrap(g[1], 7.6, 'normal', gw - 4).slice(0, 2).forEach(function (ln, j) { put(ln, gx, st.y + 5 + j * 3.6); });
       });
+      st.y += 17;
 
       /* ----- footer: a rule and small text, not a colour block ----- */
-      var foot = Math.max(st.y + 6, 258);
+      var foot = Math.max(st.y + 4, 262);
       stroke(C.line);
       doc.setLineWidth(0.3);
       doc.line(M, foot, M + CW, foot);
@@ -1532,6 +1565,23 @@
       wrap(snapshot.disclaimer, 7.2, 'normal', CW).slice(0, 2).forEach(function (ln, i) {
         put(ln, M, foot + 4 + i * 3.6);
       });
+    }
+
+    // One row per check area: how many checks ran, and a tiny stacked bar
+    // of pass versus each severity found there. Used on the contents page
+    // as a brief, visual stand-in for reading the full check-results table.
+    function areaSummaries() {
+      var map = {}, order = [];
+      (snapshot.posture || []).forEach(function (row) {
+        if (!map[row.area]) { map[row.area] = { area: row.area, total: 0, pass: 0, sev: {} }; order.push(row.area); }
+        var a = map[row.area];
+        a.total++;
+        var counted = row.status && row.status !== 'pass' && row.status !== 'info' &&
+          row.status !== 'review' && row.status !== 'not_checked' && row.severity;
+        if (counted) a.sev[row.severity] = (a.sev[row.severity] || 0) + 1;
+        else a.pass++;
+      });
+      return order.map(function (k) { return map[k]; });
     }
 
     function contentsPage() {
@@ -1554,7 +1604,56 @@
         color(C.slate);
         put(k[1], cx + 22, cy);
       });
-      st.y += 22;
+      st.y += 20;
+
+      var areas = areaSummaries();
+      if (areas.length) {
+        subTitle('By category');
+        font(7, 'bold');
+        color(C.muted);
+        put('AREA', M, st.y, { charSpace: 0.3 });
+        put('CHECKS', M + 56, st.y, { charSpace: 0.3 });
+        put('RESULT', M + CW - 2, st.y, { align: 'right', charSpace: 0.3 });
+        st.y += 4.5;
+        stroke(C.line);
+        doc.setLineWidth(0.3);
+        doc.line(M, st.y, M + CW, st.y);
+        st.y += 5.5;
+        var barX = M + 56, barW = 42, barH2 = 3;
+        areas.forEach(function (a) {
+          ensure(8);
+          font(9, 'bold');
+          color(C.ink);
+          put(a.area, M, st.y);
+          font(8.4, 'normal');
+          color(C.muted);
+          put(String(a.total), M + 56, st.y);
+          var bx = barX + 9;
+          if (!st.dry) {
+            fill(C.soft);
+            doc.rect(bx, st.y + 0.5, barW, barH2, 'F');
+            var seg = bx;
+            SEV_ORDER.forEach(function (sev) {
+              var n = a.sev[sev] || 0;
+              if (!n) return;
+              var segW = (barW * n) / a.total;
+              fill(sevColor(sev));
+              doc.rect(seg, st.y + 0.5, segW, barH2, 'F');
+              seg += segW;
+            });
+          }
+          var worst = SEV_ORDER.filter(function (s) { return a.sev[s]; })[0];
+          font(8.4, 'bold');
+          color(worst ? sevColor(worst) : C.pass);
+          var note = worst ? (a.sev[worst] + ' ' + severityLabel(worst) + (SEV_ORDER.filter(function (s) { return a.sev[s]; }).length > 1 ? ', +more' : '')) : 'Clear';
+          put(note, M + CW - 2, st.y, { align: 'right' });
+          st.y += 8.4;
+        });
+        st.y += 4;
+        stroke(C.line);
+        doc.line(M, st.y, M + CW, st.y);
+        st.y += 9;
+      }
 
       subTitle('Findings');
       indexRight = M + CW - 2;

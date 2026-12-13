@@ -1,6 +1,29 @@
 /* Public branded health report — cybersecurity assessment theme */
 
+/* Mobile menu: solid panel over the page (not trapped inside sticky nav) */
+.mobile-menu {
+  background: #0a0a0c !important;
+  z-index: 200 !important;
+}
+:root.light .mobile-menu {
+  background: #ffffff !important;
+}
+.mobile-menu-inner {
+  background: inherit;
+  min-height: calc(100vh - 60px);
+  padding-top: 12px;
+}
+.mobile-menu a {
+  background: transparent;
+  border: 1px solid transparent;
+}
+.mobile-menu a:hover,
+.mobile-menu a.active {
+  background: rgba(34, 211, 238, 0.1) !important;
+}
+
 :root {
+
   --hr-navy: #0b1f33;
   --hr-slate: #334155;
   --hr-muted: #64748b;
@@ -363,6 +386,25 @@
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* Visible to the layout engine for html2canvas, off-screen for the user */
+.hr-pdf-capture {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 794px; /* ~A4 at 96dpi */
+  padding: 0;
+  margin: 0;
+  background: #ffffff;
+  color: #1e293b;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+.hr-pdf-capture .hr-print-doc {
+  padding: 24px;
+  background: #fff;
 }
 
 .hr-masthead {

@@ -3896,5 +3896,6 @@ $related_learn_title = '';
 </script>
 
 <link rel="stylesheet" href="/assets/health-report.css" />
+<script src="/assets/html2pdf.bundle.min.js" defer></script>
 <script src="/assets/health-report.js" defer></script>
 <?php include '../_includes/footer.php'; ?>

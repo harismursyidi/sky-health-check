@@ -44,7 +44,7 @@ No PHP installed? [Use Docker instead](#docker).
 2. Enter the public domain you manage, or use `example.com` for a demo. Leave **Quick check** selected and click **Check this website**.
 3. Read **Focus first** for up to three confirmed actions, then the detailed findings. The report uses the time the check ran, not when you export it.
 4. Optional: under **White-label this report**, add your company name and a PNG/JPEG logo. Branding stays in this browser only.
-5. Use **Print / Save PDF** for a client-ready PDF (in the print dialog, turn off headers and footers so the local URL is omitted). You can also copy or download Markdown.
+5. Click **Open PDF** to build a client-ready PDF and open it in a new browser tab. You can also copy or download Markdown.
 6. To check another site, replace the domain and run the check again. Press `Ctrl+C` in the terminal when you're done.
 
 ## What a report looks like
@@ -63,7 +63,7 @@ Here the checker detected Cloudflare, so the instructions mention its dashboard.
 
 ![Step by step fix instructions with a copyable header snippet](screenshots/04-fix-steps.png)
 
-To send results to a client or your host, use **Print / Save PDF**, **Copy Markdown**, or **Download .md**. The PDF layout is a white-label cybersecurity-style report: prepared-by branding, check time, Focus first, detailed findings, and coverage. It is a point-in-time passive check, not a security certification.
+To send results to a client or your host, use **Open PDF**, **Copy Markdown**, or **Download .md**. Open PDF builds a white-label cybersecurity-style PDF and opens it in a new browser tab (prepared-by branding, check time, Focus first, detailed findings, and coverage). It is a point-in-time passive check, not a security certification.
 
 **Share Result** shares a link to the checker, not a saved report. A `localhost` link points to the recipient's own computer, so send the PDF or Markdown file instead if you're running it locally.
 

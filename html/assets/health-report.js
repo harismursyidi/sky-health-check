@@ -614,13 +614,13 @@
           '<p class="hr-export-help">Print opens your browser dialog — choose Save as PDF. Disable headers/footers there to omit the local URL.</p>' +
         '</div>' +
         '<div class="hr-export-actions">' +
-          '<button type="button" class="hr-btn" id="hr-print">Print / Save PDF</button>' +
+          '<button type="button" class="hr-btn" id="hr-print">Open PDF</button>' +
           '<button type="button" class="hr-btn hr-btn-ghost" id="hr-copy-md">Copy Markdown</button>' +
           '<button type="button" class="hr-btn hr-btn-ghost" id="hr-dl-md">Download .md</button>' +
         '</div>' +
       '</div>';
     var printBtn = document.getElementById('hr-print');
-    if (printBtn) printBtn.addEventListener('click', function () { printReport(); });
+    if (printBtn) printBtn.addEventListener('click', function () { openPdfInBrowser(printBtn); });
     var copyBtn = document.getElementById('hr-copy-md');
     if (copyBtn) copyBtn.addEventListener('click', function () { copyMarkdown(copyBtn); });
     var dlBtn = document.getElementById('hr-dl-md');
@@ -651,13 +651,71 @@
   }
 
   function printReport() {
+    openPdfInBrowser();
+  }
+
+  function openPdfInBrowser(btn) {
     var snapshot = currentSnapshot();
     if (!snapshot) return;
+    if (typeof global.html2pdf !== 'function') {
+      alert('PDF library failed to load. Hard-refresh the page and try again.');
+      return;
+    }
     var mounts = ensureMounts();
     if (mounts) mounts.printRoot.innerHTML = buildPrintDocument(snapshot);
-    document.body.classList.add('hr-printing');
-    window.print();
-    setTimeout(function () { document.body.classList.remove('hr-printing'); }, 500);
+    var source = mounts && mounts.printRoot
+      ? mounts.printRoot.querySelector('.hr-print-doc')
+      : null;
+    if (!source) return;
+
+    var oldLabel = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Building PDF…';
+    }
+
+    // Clone into an off-screen but layout-visible host so html2canvas measures correctly.
+    var host = document.createElement('div');
+    host.className = 'hr-pdf-capture';
+    host.setAttribute('aria-hidden', 'true');
+    host.appendChild(source.cloneNode(true));
+    document.body.appendChild(host);
+
+    var filename = ((snapshot.domain || 'domain').replace(/[^a-z0-9.\-]/gi, '-') || 'domain') +
+      '-health-report.pdf';
+    var opt = {
+      margin: [12, 12, 12, 12],
+      filename: filename,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.hr-focus-item', '.hr-detail', '.hr-masthead'] }
+    };
+
+    global.html2pdf().set(opt).from(host.querySelector('.hr-print-doc')).toPdf().get('pdf').then(function (pdf) {
+      var blob = pdf.output('blob');
+      var url = URL.createObjectURL(blob);
+      var win = window.open(url, '_blank');
+      if (!win) {
+        // Popup blocked — fall back to download so the user still gets a PDF.
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }).catch(function (err) {
+      console.error(err);
+      alert('Could not build the PDF. Try Download .md instead.');
+    }).finally(function () {
+      if (host.parentNode) host.parentNode.removeChild(host);
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = oldLabel || 'Open PDF';
+      }
+    });
   }
 
   function copyMarkdown(btn) {

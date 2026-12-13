@@ -51,6 +51,7 @@ if (!headers_sent() && empty($noindex)) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/style.css?v=<?php echo (int) (@filemtime(__DIR__ . '/../assets/style.css') ?: 1); ?>" />
+  <link rel="stylesheet" href="/assets/health-report.css?v=<?php echo (int) (@filemtime(__DIR__ . '/../assets/health-report.css') ?: 1); ?>" />
   <?php if (isset($jsonld)): ?>
   <script type="application/ld+json"><?php echo $jsonld; ?></script>
   <?php endif; ?>
@@ -132,8 +133,9 @@ if (!function_exists('tool_icon')) {
     </button>
   </div>
 </div>
+</nav>
 
-<!-- Mobile menu -->
+<!-- Outside .nav so position:fixed is not trapped by nav backdrop-filter -->
 <div class="mobile-menu" id="mobileMenu">
   <div class="mobile-menu-inner">
     <?php foreach ($nav_items as $ni): ?>
@@ -141,4 +143,3 @@ if (!function_exists('tool_icon')) {
     <?php endforeach; ?>
   </div>
 </div>
-</nav>

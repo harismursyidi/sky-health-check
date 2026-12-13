@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/site-config.php';
 require_once __DIR__ . '/seo-config.php';
-$page_title = $page_title ?? 'Free Network & Security Tools — sky-health-check';
-$page_desc = $page_desc ?? 'Free online network & security tools. SSL checker, DNS lookup, WHOIS, HTTP headers, IP geolocation, speed test, website reachability, reverse IP. No signup, no tracking.';
+$page_title = $page_title ?? 'Check a website — sky-health-check';
+$page_desc = $page_desc ?? 'Free website health check. SSL, DNS, email authentication, security headers, and speed in one passive report. No signup.';
 $page_url = skyai_canonical_url($page_url ?? SKYAI_SITE_URL . '/');
 $canonical = skyai_canonical_url($canonical ?? $page_url);
 $current_slug = $current_slug ?? '';
@@ -40,13 +40,13 @@ if (!headers_sent() && empty($noindex)) {
   <meta property="og:url" content="<?php echo htmlspecialchars($page_url); ?>" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="sky-health-check" />
-  <meta property="og:image" content="https://www.example.com/assets/og-image.png" />
+  <meta property="og:image" content="<?php echo htmlspecialchars(SKYAI_SITE_URL); ?>/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="<?php echo htmlspecialchars($page_title); ?>" />
   <meta name="twitter:description" content="<?php echo htmlspecialchars($page_desc); ?>" />
-  <meta name="twitter:image" content="https://www.example.com/assets/og-image.png" />
+  <meta name="twitter:image" content="<?php echo htmlspecialchars(SKYAI_SITE_URL); ?>/assets/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -60,17 +60,12 @@ if (!headers_sent() && empty($noindex)) {
   $breadcrumb_name = str_replace('-', ' ', $crumb_slug);
   $breadcrumb_name = ucwords($breadcrumb_name);
   $breadcrumb_items = array(
-    array('@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => 'https://www.example.com'),
+    array('@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => SKYAI_SITE_URL),
   );
-  if ($crumb_slug === 'tools') {
-    $breadcrumb_items[] = array('@type' => 'ListItem', 'position' => 2, 'name' => 'Tools', 'item' => 'https://www.example.com/tools/');
-  } elseif ($crumb_slug === 'learn') {
-    $breadcrumb_items[] = array('@type' => 'ListItem', 'position' => 2, 'name' => 'Learn', 'item' => 'https://www.example.com/learn/');
-  } elseif (strpos($crumb_slug, 'privacy') !== false || strpos($crumb_slug, 'terms') !== false || $crumb_slug === 'about' || $crumb_slug === 'api') {
-    $breadcrumb_items[] = array('@type' => 'ListItem', 'position' => 2, 'name' => $breadcrumb_name, 'item' => $page_url);
+  if ($crumb_slug === 'website-investigation') {
+    $breadcrumb_items[] = array('@type' => 'ListItem', 'position' => 2, 'name' => 'Website Health Check', 'item' => $page_url);
   } else {
-    $breadcrumb_items[] = array('@type' => 'ListItem', 'position' => 2, 'name' => 'Tools', 'item' => 'https://www.example.com/tools/');
-    $breadcrumb_items[] = array('@type' => 'ListItem', 'position' => 3, 'name' => $breadcrumb_name, 'item' => $page_url);
+    $breadcrumb_items[] = array('@type' => 'ListItem', 'position' => 2, 'name' => $breadcrumb_name, 'item' => $page_url);
   }
   $breadcrumb_jsonld = json_encode(array('@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $breadcrumb_items), JSON_UNESCAPED_SLASHES);
   ?>
@@ -81,11 +76,6 @@ if (!headers_sent() && empty($noindex)) {
 <div class="amb"></div><div class="amb2"></div>
 
 <?php
-/**
- * Global icon sprite. Hidden, referenced via <svg class="ico"><use href="#i-key"/></svg>.
- * All icons are 24x24, stroke=currentColor, matching the existing house style.
- * tool_icon($key) renders an icon reference; $cls adds size/color classes.
- */
 if (!function_exists('tool_icon')) {
   function tool_icon($key, $cls = 'ico') {
     return '<svg class="' . htmlspecialchars($cls) . '" aria-hidden="true" focusable="false"><use href="#i-' . htmlspecialchars($key) . '"/></svg>';
@@ -123,9 +113,8 @@ if (!function_exists('tool_icon')) {
     <div class="nav-links">
     <?php
     $nav_items = [
-      ['slug' => 'website-investigation', 'label' => 'Check a domain', 'href' => '/website-investigation/'],
-      ['slug' => 'tools', 'label' => 'Tools', 'href' => '/tools/'],
-      ['slug' => 'learn', 'label' => 'Learn', 'href' => '/learn/'],
+      ['slug' => '', 'label' => 'Home', 'href' => '/'],
+      ['slug' => 'website-investigation', 'label' => 'Check', 'href' => '/website-investigation/'],
       ['slug' => 'about', 'label' => 'About', 'href' => '/about/'],
     ];
     foreach ($nav_items as $ni):

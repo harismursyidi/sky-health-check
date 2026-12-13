@@ -85,13 +85,12 @@ $faq_data = [
   <div class="tool-desc">
     <p>Enter a website address and the check explains whether the secure connection is valid, email is set up, and the page loads at a reasonable speed.</p>
     <p>Quick check covers the certificate, DNS, email authentication, security headers, robots.txt, and speed. Full check also includes the network route and whether the site answers on HTTP and HTTPS.</p>
-    <p>To list the public names under a domain, use the <a href="/surface-map/">public name map</a>. <a href="/learn/how-to-check-domain-health/">Read the domain health guide →</a></p>
   </div>
 </details>
 
 <?php
-$related_learn = '/learn/how-to-check-domain-health/';
-$related_learn_title = 'How to Check Domain Health';
+$related_learn = '';
+$related_learn_title = '';
 ?>
 <?php include '../_includes/tool-learn-link.php'; ?>
 <?php include '../_includes/tool-faq.php'; ?>
@@ -2417,7 +2416,7 @@ $related_learn_title = 'How to Check Domain Health';
 
   function toolLinkForFinding(report, findingId, domain) {
     var ev = technicalEvidenceByFinding(report)[findingId];
-    var href = (ev && ev.tool_href) || '';
+    var href = '';
     var moduleId = (ev && ev.module) || (findingsById(report)[findingId] || {}).module || '';
     if (!href && moduleId && MODULE_TOOL[moduleId]) href = MODULE_TOOL[moduleId].href;
     if (!href) return '';
@@ -2995,20 +2994,20 @@ $related_learn_title = 'How to Check Domain Health';
   // "Learn more" contextual tool per module. href falls back to the API's
   // recommendation.tool_href when present.
   var MODULE_TOOL = {
-    ssl:              { label: 'Open SSL Checker', href: '/ssl-checker/' },
-    security_headers: { label: 'Open Header Inspector', href: '/header-inspector/' },
-    dns:              { label: 'Open DNS Lookup', href: '/dns-lookup/' },
-    mx:               { label: 'Open MX Checker', href: '/mx-validator/' },
-    speed:            { label: 'Open Speed Test', href: '/speed-test/' },
-    robots:           { label: 'Open Robots.txt Checker', href: '/robots-checker/' },
-    whois:            { label: 'Open WHOIS Lookup', href: '/whois-lookup/' },
-    subdomains:       { label: 'Open Public Name Map', href: '/surface-map/' },
-    reverse_ip:       { label: 'Open Reverse IP', href: '/reverse-ip/' },
-    geo:              { label: 'Open IP Geolocation', href: '/ip-geolocation/' },
-    ping:             { label: 'Open Ping Test', href: '/ping-test/' },
-    dns_propagation:  { label: 'Open DNS Propagation', href: '/dns-propagation/' },
-    traceroute:       { label: 'Open Traceroute', href: '/traceroute/' },
-    ports:            { label: 'Website Reachability', href: '/port-scanner/' }
+    ssl:              { label: 'Open SSL Checker', href: '' },
+    security_headers: { label: 'Open Header Inspector', href: '' },
+    dns:              { label: 'Open DNS Lookup', href: '' },
+    mx:               { label: 'Open MX Checker', href: '' },
+    speed:            { label: 'Open Speed Test', href: '' },
+    robots:           { label: 'Open Robots.txt Checker', href: '' },
+    whois:            { label: 'Open WHOIS Lookup', href: '' },
+    subdomains:       { label: 'Open Public Name Map', href: '' },
+    reverse_ip:       { label: 'Open Reverse IP', href: '' },
+    geo:              { label: 'Open IP Geolocation', href: '' },
+    ping:             { label: 'Open Ping Test', href: '' },
+    dns_propagation:  { label: 'Open DNS Propagation', href: '' },
+    traceroute:       { label: 'Open Traceroute', href: '' },
+    ports:            { label: 'Website Reachability', href: '' }
   };
 
   // Consultant-grade content keyed by rule id. The backend supplies only a
@@ -3069,7 +3068,7 @@ $related_learn_title = 'How to Check Domain Health';
     var action = rec && rec.message ? rec.message : '';
 
     var tool = MODULE_TOOL[finding.module];
-    var href = (rec && rec.tool_href) || (tool && tool.href) || '';
+    var href = '';
     var learnLabel = (tool && tool.label) || 'Learn more';
     var learn = href
       ? '<a class="inv-finding-learn" href="' + escapeHtml(href) + '">' +
@@ -3695,7 +3694,7 @@ $related_learn_title = 'How to Check Domain Health';
       var status = (env && env.status) || 'error';
       var st = MODULE_STATUS[status] || MODULE_STATUS.error;
       var dur = env && env.duration_ms != null ? env.duration_ms + ' ms' : '—';
-      var href = (env && env.tool_href) || (MODULE_TOOL[id] && MODULE_TOOL[id].href) || '';
+      var href = '';
       var toolName = MODULE_TOOL_NAMES[id] || (MODULE_TOOL[id] && MODULE_TOOL[id].label.replace(/^Open /, '').replace(/ Checker$/, '')) || 'tool';
       var link = href
         ? '<a class="inv-tech-module-link" href="' + escapeHtml(href) +

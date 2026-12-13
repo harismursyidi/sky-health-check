@@ -5,7 +5,7 @@ What changed in each version, newest first.
 ## Unreleased
 
 ### Added
-- **White-label PDF reports.** After a check, add your company name and logo (stored in this browser only), then click Open PDF. The report opens in a new tab as a warm paper document with a forest-green side panel and copper rules. Inside, it is a check log: the value each check returned, then each finding as the probe output, the change, and a command to recheck. Every page after the cover has a running header with your branding and numbered footers. It is drawn as vector text with a bundled copy of jsPDF, so it stays sharp and searchable.
+- **White-label PDF reports.** After a check, add your company name and logo (stored in this browser only), then click Open PDF. The report opens in a new tab as a warm paper document with a forest-green side panel and copper rules. Inside, it is a check log: the value each check returned, then each finding as what was found, the change, and how to confirm it. The cover lists every finding with the page it starts on, and a note that runs over a page break repeats its number. Every page after the cover has a running header with your branding and numbered footers. It is drawn as vector text with a bundled copy of jsPDF, so it stays sharp and searchable.
 - **Open findings.** The page lists the highest confirmed items as what the check returned and the change to make. Partial evidence stays out of that list.
 - **Full-check findings.** DNS propagation problems, HTTP/HTTPS reachability and traceroute loss are now explained as findings (no new network probes).
 

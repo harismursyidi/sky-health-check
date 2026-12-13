@@ -913,9 +913,9 @@
               '<h3 class="hr-focus-title">' + escapeHtml(titleFor(item)) + '</h3>' +
             '</div>' +
             '<dl class="hr-focus-dl">' +
-              '<div><dt>Returned</dt><dd>' + escapeHtml(returnedLines(item).join(' ')) + '</dd></div>' +
+              '<div><dt>Found</dt><dd>' + escapeHtml(returnedLines(item).join(' ')) + '</dd></div>' +
               (firstChange(item) ? '<div><dt>Change</dt><dd>' + escapeHtml(firstChange(item)) + '</dd></div>' : '') +
-              (v.commands.length ? '<div><dt>Recheck</dt><dd><code>' + escapeHtml(v.commands[0]) + '</code></dd></div>' : '') +
+              (v.commands.length ? '<div><dt>Confirm</dt><dd><code>' + escapeHtml(v.commands[0]) + '</code></dd></div>' : '') +
             '</dl>' +
           '</div>' +
         '</li>';
@@ -995,7 +995,7 @@
         if (confidenceOf(item) === 'partial') tag += ', PARTIAL';
         lines.push('### ' + item.ref + ' ' + titleFor(item) + ' [' + tag + ']');
         lines.push('');
-        lines.push('Returned:');
+        lines.push('Found:');
         returnedLines(item).forEach(function (e) { lines.push('- ' + e); });
         lines.push('');
         remediationFor(item).forEach(function (r) {
@@ -1012,7 +1012,7 @@
           lines.push('');
         }
         var v = verifyFor(item, snapshot.domain);
-        lines.push('Recheck: ' + v.expect);
+        lines.push('Confirm: ' + v.expect);
         if (v.commands.length) {
           lines.push('');
           lines.push('```');
@@ -1113,6 +1113,12 @@
     var domain = snapshot.domain || '';
     var st = { y: TOP, dry: false, bar: null };
     var logo = null;
+    var indexSlots = [];
+    var findingPages = {};
+    var pageSection = {};
+    var currentSection = '';
+    var openFinding = null;
+    var indexRight = 140;
 
     if (brand.logoDataUrl) {
       try {
@@ -1161,13 +1167,35 @@
       doc.rect(0, 0, W, H, 'F');
     }
 
+    function pageNo() {
+      var info = doc.internal.getCurrentPageInfo && doc.internal.getCurrentPageInfo();
+      return info ? info.pageNumber : doc.getNumberOfPages();
+    }
+
+    function markSection(name) {
+      currentSection = name;
+      if (!st.dry) pageSection[pageNo()] = name;
+    }
+
     function newPage() {
       var bar = st.bar;
       if (bar) { st.y = Math.min(st.y, BOTTOM); closeBar(); }
       doc.addPage();
       paintPaper();
       st.y = TOP;
-      if (bar) bar.y0 = TOP;
+      if (currentSection && !st.dry) pageSection[pageNo()] = currentSection;
+      if (openFinding && !st.dry) {
+        font(8, 'bold', 'courier');
+        color(C.muted);
+        put(openFinding.ref + '  continued', M + 4, st.y);
+        font(9, 'normal');
+        color(C.slate);
+        put(openFinding.title, M + 32, st.y);
+        st.y += 6;
+        if (bar) bar.y0 = st.y;
+      } else if (bar) {
+        bar.y0 = TOP;
+      }
     }
 
     function ensure(h) {
@@ -1455,9 +1483,14 @@
         var listY = st.y + 56;
         font(7, 'bold');
         color(C.teal);
+        indexRight = left + contentW;
         put('FINDINGS', left, listY, { charSpace: 0.4 });
+        font(7, 'bold');
+        color(C.teal);
+        put('PAGE', indexRight, listY, { align: 'right', charSpace: 0.4 });
         listed.slice(0, 8).forEach(function (item, i) {
           var y = listY + 6.5 + i * 5.4;
+          indexSlots.push({ y: y, ref: item.ref });
           font(8, 'bold', 'courier');
           color(C.muted);
           put(item.ref, left, y);
@@ -1467,8 +1500,8 @@
           font(9, 'normal');
           color(C.ink);
           var name = titleFor(item);
-          while (width(name, 9) > contentW - 40 && name.length > 8) name = name.slice(0, -2);
-          if (name !== titleFor(item)) name += '…';
+          while (width(name, 9) > contentW - 52 && name.length > 8) name = name.slice(0, -2);
+          if (name !== titleFor(item)) name += '...';
           put(name, left + 36, y);
         });
         if (listed.length > 8) {
@@ -1488,6 +1521,7 @@
 
     function postureTable() {
       if (!snapshot.posture.length) return;
+      markSection('Check results');
       st.y += 4;
       sectionTitle('', 'Check results', 'A pass is a check that returned nothing the rules flag.', 24);
       var cols = [24, 38, CW - 24 - 38 - 29, 29];
@@ -1567,6 +1601,14 @@
         fn();
       }
 
+      if (st.y > TOP + 10) {
+        ensure(8);
+        stroke(C.line);
+        doc.setLineWidth(0.25);
+        if (!st.dry) doc.line(M, st.y, M + CW, st.y);
+        st.y += 4;
+      }
+
       var head = function () {
         font(8, 'bold', 'courier');
         color(C.muted);
@@ -1591,6 +1633,8 @@
       };
 
       ensure(measure(head) + 16);
+      openFinding = { ref: item.ref, title: titleFor(item) };
+      if (!st.dry) findingPages[item.ref] = pageNo();
       if (!st.dry) {
         fill(item.informational ? C.info : sevColor(item.severity));
         doc.rect(M, st.y, 1.3, 4.2, 'F');
@@ -1599,7 +1643,7 @@
       head();
 
       var lines = returnedLines(item);
-      if (lines.length) field('Returned', function () { bullets(lines, x, { size: 9 }); });
+      if (lines.length) field('Found', function () { bullets(lines, x, { size: 9 }); });
 
       var rem = remediationFor(item).filter(function (r) { return (r.steps && r.steps.length) || r.text; });
       if (rem.length) {
@@ -1622,7 +1666,7 @@
       if (ex.length) field('Example', function () { codeBox(ex, x, w); });
 
       var v = verifyFor(item, domain);
-      field('Recheck', function () {
+      field('Confirm', function () {
         if (v.commands.length) codeBox(v.commands, x, w);
         para(v.expect, { x: x, w: w, size: 9, gap: 1 });
       });
@@ -1641,13 +1685,15 @@
 
       closeBar();
       st.bar = null;
+      openFinding = null;
       st.y += 7;
     }
 
     function detailedFindings() {
       if (st.y > TOP + 90) newPage();
       else if (st.y > TOP + 4) st.y += 6;
-      sectionTitle('', 'Findings', '', 28);
+      markSection('Findings');
+      sectionTitle('', 'Findings', 'The numbers match the cover. The cover also gives the page each one starts on.', 28);
       if (!snapshot.lists.all.length) {
         para('No issues found in completed checks.', { size: 10, color: C.slate });
         return;
@@ -1659,6 +1705,7 @@
 
     function scopeAndMethod() {
       newPage();
+      markSection('Checks run');
       sectionTitle('', 'Checks run');
       var cov = snapshot.coverage;
       var cols = [44, CW - 44 - 26, 26];
@@ -1773,9 +1820,25 @@
         color(C.muted);
         put((formatLongDate(snapshot.startedAt) ? 'Checked ' + formatLongDate(snapshot.startedAt) : 'Website health report') +
           (snapshot.investigationId ? '  |  ' + snapshot.investigationId : ''), M, H - 11.5);
-        doc.text('CONFIDENTIAL', W / 2, H - 11.5, { align: 'center', baseline: 'top' });
+        font(7.2, 'bold');
+        color(C.navy);
+        doc.text(pdfText(pageSection[p] || ''), W / 2, H - 11.5, { align: 'center', baseline: 'top' });
+        font(7.2, 'normal');
+        color(C.muted);
         doc.text('Page ' + p + ' of ' + total, W - M, H - 11.5, { align: 'right', baseline: 'top' });
       }
+    }
+
+    function writeIndexPages() {
+      if (!indexSlots.length) return;
+      doc.setPage(1);
+      indexSlots.forEach(function (slot) {
+        var n = findingPages[slot.ref];
+        if (!n) return;
+        font(8, 'bold');
+        color(C.navy);
+        put(String(n), indexRight, slot.y, { align: 'right' });
+      });
     }
 
     cover();
@@ -1786,6 +1849,7 @@
     detailedFindings();
     scopeAndMethod();
     chrome();
+    writeIndexPages();
     if (opts.returnDoc !== false) return doc;
     return doc;
   }

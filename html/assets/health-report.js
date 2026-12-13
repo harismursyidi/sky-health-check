@@ -1048,28 +1048,30 @@
   // Warm paper, forest and copper. Deliberately not the navy-and-teal
   // look used by other security reports.
   var C = {
-    navy: [15, 39, 68],
-    navy2: [23, 55, 94],
-    navy3: [15, 39, 68],
-    teal: [37, 99, 235],
-    tealDark: [29, 78, 216],
-    ink: [15, 23, 42],
-    slate: [51, 65, 85],
-    muted: [100, 116, 139],
-    faint: [148, 163, 184],
-    line: [214, 222, 232],
-    soft: [241, 245, 249],
-    code: [241, 245, 249],
-    paper: [244, 247, 251],
+    // Near-black ink for the cover band and headings; no saturated blue panels.
+    navy: [23, 23, 26],
+    navy2: [36, 36, 40],
+    navy3: [23, 23, 26],
+    // Indigo accent used sparingly for kickers, rules and small details only.
+    teal: [79, 70, 229],
+    tealDark: [67, 56, 202],
+    ink: [24, 24, 27],
+    slate: [63, 63, 70],
+    muted: [113, 113, 122],
+    faint: [161, 161, 170],
+    line: [223, 223, 227],
+    soft: [244, 244, 245],
+    code: [250, 250, 249],
+    paper: [251, 250, 248],
     white: [255, 255, 255],
     sand: [232, 214, 186],
-    critical: [190, 18, 60],
-    high: [194, 65, 12],
-    medium: [161, 98, 7],
-    low: [87, 83, 78],
+    critical: [185, 28, 28],
+    high: [180, 83, 9],
+    medium: [146, 102, 6],
+    low: [82, 82, 91],
     pass: [21, 128, 61],
-    info: [67, 56, 202],
-    none: [168, 162, 154]
+    info: [79, 70, 229],
+    none: [161, 161, 170]
   };
 
   function sevColor(sev) {
@@ -1247,46 +1249,46 @@
       st.y += o.after != null ? o.after : 4.4;
     }
 
-    function chip(text, x, y, fg, bg) {
-      var size = 6.8;
-      var t = String(text).toUpperCase();
-      var w = width(t, size, 'bold') + 0.25 * t.length + 3.8;
-      if (!st.dry) {
-        fill(bg);
-        doc.roundedRect(x, y, w, 4.8, 1.1, 1.1, 'F');
-        font(size, 'bold');
-        color(fg);
-        put(t, x + 1.9, y + 1.15, { charSpace: 0.25 });
-      }
-      return w;
+    // A small solid square used as a severity indicator next to text, instead
+    // of a pill/chip or a bordered card. One recurring mark, no boxes.
+    function dot(sev, x, y, informational) {
+      if (st.dry) return;
+      fill(informational ? C.info : sevColor(sev));
+      doc.rect(x, y, 2.2, 2.2, 'F');
     }
 
-    function sevChip(sev, x, y, informational) {
-      if (informational) return chip('Informational', x, y, C.info, tint(C.info, 0.88));
-      var c = sevColor(sev);
-      return chip(severityLabel(sev), x, y, c, tint(c, 0.86));
+    // Dotted leader line between two x positions, used on the contents page
+    // so entries read like a typeset table of contents rather than a table.
+    function dotLeader(x1, x2, y) {
+      if (st.dry || x2 - x1 < 3) return;
+      fill(C.faint);
+      var step = 1.6;
+      for (var dx = x1; dx < x2 - 0.6; dx += step) {
+        doc.circle(dx, y, 0.18, 'F');
+      }
     }
 
     function codeBox(lines, x, w) {
       var size = 7.6;
-      var pad = 2.6;
+      var pad = 3;
       var h = lineH(size, 1.4);
       var wrapped = [];
       lines.forEach(function (ln) {
         wrap(ln, size, 'normal', w - 2 * pad, 'courier').forEach(function (part) { wrapped.push(part); });
       });
-      var boxH = wrapped.length * h + 1.2;
+      var boxH = wrapped.length * h + 2.4;
       ensure(Math.min(boxH, BOTTOM - TOP));
       if (!st.dry) {
-        stroke(C.line);
-        doc.setLineWidth(0.4);
-        doc.line(x, st.y, x, st.y + boxH);
+        fill(C.code);
+        doc.rect(x, st.y, w, boxH, 'F');
+        fill(C.faint);
+        doc.rect(x, st.y, 0.6, boxH, 'F');
       }
-      var y = st.y + 0.4;
+      var y = st.y + 1.6;
       wrapped.forEach(function (ln) {
         font(size, 'normal', 'courier');
-        color(C.ink);
-        put(ln, x + 3, y);
+        color(C.slate);
+        put(ln, x + pad, y);
         y += h;
       });
       st.y += boxH + 3;
@@ -1324,21 +1326,21 @@
     function sectionTitle(num, title, intro, minAfter) {
       var draw = function () {
         if (num) {
-          font(9, 'bold');
-          color(C.tealDark);
-          put(num, M, st.y, { charSpace: 0.5 });
-          st.y += 5;
+          font(7.5, 'bold');
+          color(C.muted);
+          put(num, M, st.y, { charSpace: 1.2 });
+          st.y += 5.5;
         }
-        font(14, 'bold');
-        color(C.navy);
+        font(17, 'bold', 'times');
+        color(C.ink);
         put(title, M, st.y);
-        st.y += 6;
+        st.y += 7.5;
         if (!st.dry) {
-          stroke(C.navy);
-          doc.setLineWidth(0.5);
+          stroke(C.line);
+          doc.setLineWidth(0.3);
           doc.line(M, st.y, M + CW, st.y);
         }
-        st.y += 5;
+        st.y += 5.5;
         if (intro) para(intro, { size: 9.5, color: C.muted, gap: 5 });
       };
       ensure(measure(draw) + (minAfter || 20));
@@ -1347,10 +1349,10 @@
 
     function subTitle(text) {
       ensure(18);
-      font(11.5, 'bold');
-      color(C.navy);
+      font(12.5, 'bold', 'times');
+      color(C.ink);
       put(text, M, st.y);
-      st.y += 7;
+      st.y += 7.5;
     }
 
     function fitLogo(boxW, boxH) {
@@ -1375,91 +1377,99 @@
     function cover() {
       fill(C.paper);
       doc.rect(0, 0, W, H, 'F');
+
+      // A single dark band across the top third carries the title. Everything
+      // below sits directly on the paper: no second colour block, no cards.
+      var bandH = 80;
       fill(C.navy);
-      doc.rect(0, 0, W, 32, 'F');
-      fill(C.teal);
-      doc.rect(0, 32, W, 1.1, 'F');
+      doc.rect(0, 0, W, bandH, 'F');
 
       var nameX = M;
       if (logo) {
-        var fitted = fitLogo(28, 10);
+        var fitted = fitLogo(26, 9);
         fill(C.white);
-        doc.roundedRect(M, 8, fitted.w + 6, 16, 1.2, 1.2, 'F');
-        drawLogo(M + 3, 11, fitted.w, 10);
-        nameX = M + fitted.w + 11;
+        doc.rect(M, 9, fitted.w + 5, 14, 'F');
+        drawLogo(M + 2.5, 11, fitted.w, 9);
+        nameX = M + fitted.w + 10;
       }
       if (company) {
         font(6.5, 'bold');
-        color([147, 197, 253]);
-        put('PREPARED BY', nameX, 9, { charSpace: 0.45 });
-        font(11, 'bold');
+        color([161, 161, 170]);
+        put('PREPARED BY', nameX, 10, { charSpace: 0.45 });
+        font(10.5, 'bold');
         color(C.white);
-        put((wrap(company, 11, 'bold', 100)[0] || ''), nameX, 15);
-      } else {
-        font(11, 'bold');
-        color(C.white);
-        put('Website health assessment', nameX, 12);
+        put((wrap(company, 10.5, 'bold', 100)[0] || ''), nameX, 16);
       }
       font(8, 'normal');
-      color([191, 219, 254]);
+      color([161, 161, 170]);
       doc.text(pdfText(formatLongDate(snapshot.startedAt) || ''), W - M, 12, { align: 'right', baseline: 'top' });
 
-      st.y = 44;
+      st.y = 38;
       font(8, 'bold');
-      color(C.teal);
-      put('WEBSITE HEALTH ASSESSMENT', M, st.y, { charSpace: 0.6 });
-      st.y += 7;
-      font(20, 'bold');
-      color(C.navy);
+      color([165, 180, 252]);
+      put('WEBSITE HEALTH ASSESSMENT', M, st.y, { charSpace: 1.2 });
+      st.y += 10;
+      font(27, 'bold', 'times');
+      color(C.white);
       put('Assessment report', M, st.y);
-      st.y += 9;
+      st.y += 13;
       var dSize = 13;
       while (dSize > 9 && width(domain, dSize, 'bold', 'courier') > CW) dSize -= 0.4;
       font(dSize, 'bold', 'courier');
-      color(C.ink);
+      color([212, 212, 216]);
       put(domain, M, st.y);
-      st.y += 9;
 
+      fill(C.teal);
+      doc.rect(0, bandH, W, 0.8, 'F');
+
+      /* ----- result + severity bar (plain text and colour, no cards) ----- */
+      st.y = bandH + 14;
       var head = snapshot.headline;
-      var cardH = 20;
-      if (!st.dry) {
-        fill(C.white);
-        stroke(C.line);
-        doc.setLineWidth(0.3);
-        doc.roundedRect(M, st.y, CW, cardH, 1.4, 1.4, 'FD');
-        fill(head.severity ? sevColor(head.severity) : C.pass);
-        doc.rect(M, st.y, 1.5, cardH, 'F');
-      }
-      font(7, 'bold');
+      font(7.5, 'bold');
       color(C.muted);
-      put('RESULT', M + 6, st.y + 3.5, { charSpace: 0.4 });
-      font(12, 'bold');
-      color(C.navy);
-      put(head.text, M + 6, st.y + 9);
-      st.y += cardH + 4;
+      put('RESULT', M, st.y, { charSpace: 0.4 });
+      st.y += 6;
+      if (!st.dry) { fill(head.severity ? sevColor(head.severity) : C.pass); doc.rect(M, st.y + 1.6, 2.2, 2.2, 'F'); }
+      font(13.5, 'bold', 'times');
+      color(C.ink);
+      put(head.text, M + 5, st.y);
+      st.y += 12;
 
-      var gap = 3;
-      var tw = (CW - 3 * gap) / 4;
-      var th = 22;
-      SEV_ORDER.forEach(function (sev, i) {
-        var tx = M + i * (tw + gap);
-        if (!st.dry) {
-          fill(C.white);
-          stroke(C.line);
-          doc.setLineWidth(0.3);
-          doc.roundedRect(tx, st.y, tw, th, 1.3, 1.3, 'FD');
-          fill(sevColor(sev));
-          doc.rect(tx, st.y, tw, 1.2, 'F');
+      var total = SEV_ORDER.reduce(function (n, sev) { return n + (snapshot.counts[sev] || 0); }, 0);
+      var barH = 4.6;
+      if (!st.dry) {
+        if (!total) {
+          fill(C.pass);
+          doc.rect(M, st.y, CW, barH, 'F');
+        } else {
+          var bx = M;
+          SEV_ORDER.forEach(function (sev) {
+            var n = snapshot.counts[sev] || 0;
+            if (!n) return;
+            var segW = (CW * n) / total;
+            fill(sevColor(sev));
+            doc.rect(bx, st.y, segW, barH, 'F');
+            bx += segW;
+          });
         }
-        font(15, 'bold');
-        color(snapshot.counts[sev] ? C.navy : C.faint);
-        put(String(snapshot.counts[sev]), tx + 4, st.y + 4.5);
+      }
+      st.y += barH + 5;
+      var legendW = CW / 4;
+      SEV_ORDER.forEach(function (sev, i) {
+        var lx = M + i * legendW;
+        dot(sev, lx, st.y + 1, false);
+        font(9.5, 'bold');
+        color(C.ink);
+        put(String(snapshot.counts[sev] || 0), lx + 4, st.y - 0.5);
         font(7, 'bold');
         color(C.muted);
-        put(severityLabel(sev).toUpperCase(), tx + 4, st.y + 13.5, { charSpace: 0.35 });
+        put(severityLabel(sev).toUpperCase(), lx + 4, st.y + 5, { charSpace: 0.3 });
       });
-      st.y += th + 5;
+      st.y += 12;
+      para('Critical means act now; the site, certificate or domain is broken. High means act within days. Medium is schedule a fix. Low is hardening, for when convenient.',
+        { size: 8.3, color: C.muted, gap: 8 });
 
+      /* ----- facts, as a plain two-column list between two rules ----- */
       var cov = snapshot.coverage;
       var facts = [
         ['Date', formatLongDate(snapshot.startedAt) || '-'],
@@ -1469,18 +1479,14 @@
         ['Duration', formatDuration(snapshot.durationMs)],
         ['Report ID', snapshot.investigationId || '-']
       ];
+      stroke(C.line);
+      doc.setLineWidth(0.3);
+      doc.line(M, st.y, M + CW, st.y);
+      st.y += 7;
       var rowsN = Math.ceil(facts.length / 2);
-      var factH = 6 + rowsN * 11;
-      var fy = st.y;
-      if (!st.dry) {
-        fill(C.white);
-        stroke(C.line);
-        doc.setLineWidth(0.3);
-        doc.roundedRect(M, fy, CW, factH, 1.4, 1.4, 'FD');
-      }
       facts.forEach(function (cell, i) {
-        var cx = M + 6 + (i % 2) * (CW / 2);
-        var cy = fy + 4.5 + Math.floor(i / 2) * 11;
+        var cx = M + (i % 2) * (CW / 2);
+        var cy = st.y + Math.floor(i / 2) * 9;
         font(7, 'bold');
         color(C.muted);
         put(cell[0].toUpperCase(), cx, cy, { charSpace: 0.3 });
@@ -1488,66 +1494,49 @@
         color(C.ink);
         put(cell[1], cx + 22, cy);
       });
-      st.y = fy + factH + 6;
+      st.y += rowsN * 9 + 2;
+      stroke(C.line);
+      doc.line(M, st.y, M + CW, st.y);
+      st.y += 10;
 
+      /* ----- how to read this report, as plain running lines ----- */
       font(7.5, 'bold');
-      color(C.teal);
+      color(C.muted);
       put('HOW THIS REPORT IS ORGANISED', M, st.y, { charSpace: 0.4 });
-      st.y += 6;
+      st.y += 7;
       [
-        ['01', 'Contents', 'Next page. Every finding, with the page it starts on.'],
-        ['02', 'Findings', 'The same four fields each time: Found, Change, Example, Confirm.'],
-        ['03', 'Check results', 'Every check, the value returned, and the status.']
+        ['Contents', 'the next page lists every finding with the page it starts on.'],
+        ['Findings', 'four fields each time, Found, Change, Example and Confirm.'],
+        ['Check results', 'every check that ran, what it returned, and its status.']
       ].forEach(function (row) {
-        font(9, 'bold', 'courier');
-        color(C.teal);
+        var ls = wrap(row[1], 9.3, 'normal', CW - width(row[0] + '  ', 9.3, 'bold'));
+        font(9.3, 'bold');
+        color(C.ink);
         put(row[0], M, st.y);
-        font(9.5, 'bold');
-        color(C.navy);
-        put(row[1], M + 12, st.y);
-        font(9, 'normal');
+        var wx = M + width(row[0] + '  ', 9.3, 'bold');
+        font(9.3, 'normal');
         color(C.slate);
-        put(row[2], M + 40, st.y);
-        st.y += 6.5;
+        put(ls[0] || '', wx, st.y);
+        st.y += lineH(9.3);
+        for (var i = 1; i < ls.length; i++) { put(ls[i], M, st.y); st.y += lineH(9.3); }
+        st.y += 2.4;
       });
-      st.y += 3;
-      var levels = [
-        ['Critical', 'The site, certificate, or domain is broken. Act now.'],
-        ['High', 'Likely to cause a problem soon. Act within days.'],
-        ['Medium', 'Weakens security or reliability. Schedule a fix.'],
-        ['Low', 'Hardening. Deal with it when convenient.']
-      ];
-      var boxH = 8 + levels.length * 6;
-      if (!st.dry) {
-        fill(C.white);
-        stroke(C.line);
-        doc.setLineWidth(0.3);
-        doc.roundedRect(M, st.y, CW, boxH, 1.4, 1.4, 'FD');
-      }
-      levels.forEach(function (row, i) {
-        var cy = st.y + 4 + i * 6;
-        font(8, 'bold');
-        color(sevColor(row[0].toLowerCase()));
-        put(row[0], M + 4, cy);
-        font(8, 'normal');
-        color(C.slate);
-        put(row[1], M + 26, cy);
-      });
-      st.y += boxH;
 
-      var foot = st.y + 8;
-      fill(C.navy);
-      doc.rect(0, foot, W, H - foot, 'F');
+      /* ----- footer: a rule and small text, not a colour block ----- */
+      var foot = Math.max(st.y + 6, 258);
+      stroke(C.line);
+      doc.setLineWidth(0.3);
+      doc.line(M, foot, M + CW, foot);
       font(7.2, 'normal');
-      color([191, 219, 254]);
+      color(C.muted);
       wrap(snapshot.disclaimer, 7.2, 'normal', CW).slice(0, 2).forEach(function (ln, i) {
-        put(ln, M, foot + 6 + i * 3.4);
+        put(ln, M, foot + 4 + i * 3.6);
       });
     }
 
     function contentsPage() {
       markSection('Contents');
-      sectionTitle('', 'Contents', 'Use the page number to open a finding. Every finding uses the same four fields.', 12);
+      sectionTitle('', 'Contents', 'Dots lead to the page a finding starts on. Every finding uses the same four fields.', 12);
       var keys = [
         ['Found', 'What the check returned.'],
         ['Change', 'What to do, in order.'],
@@ -1559,69 +1548,65 @@
         var cx = M + (i % 2) * (kw + 6);
         var cy = st.y + Math.floor(i / 2) * 8;
         font(8, 'bold');
-        color(C.teal);
+        color(C.tealDark);
         put(k[0].toUpperCase(), cx, cy, { charSpace: 0.3 });
         font(8, 'normal');
         color(C.slate);
         put(k[1], cx + 22, cy);
       });
-      st.y += 20;
+      st.y += 22;
 
-      font(11, 'bold');
-      color(C.navy);
-      put('Findings', M, st.y);
-      st.y += 5;
-      indexRight = M + CW;
-      fill(C.navy);
-      doc.rect(M, st.y, CW, 7, 'F');
+      subTitle('Findings');
+      indexRight = M + CW - 2;
+      var sevColX = M + CW - 26;
       font(7, 'bold');
-      color(C.white);
-      put('NO.', M + 2, st.y + 2, { charSpace: 0.3 });
-      put('FINDING', M + 16, st.y + 2, { charSpace: 0.3 });
-      put('SEVERITY', M + CW - 42, st.y + 2, { charSpace: 0.3 });
-      put('PAGE', M + CW - 2, st.y + 2, { align: 'right', charSpace: 0.3 });
-      st.y += 7;
+      color(C.muted);
+      put('FINDING', M + 14, st.y, { charSpace: 0.3 });
+      put('SEVERITY', sevColX - 20, st.y, { charSpace: 0.3 });
+      put('PAGE', M + CW - 2, st.y, { align: 'right', charSpace: 0.3 });
+      st.y += 4.5;
+      stroke(C.line);
+      doc.setLineWidth(0.3);
+      doc.line(M, st.y, M + CW, st.y);
+      st.y += 6;
       var listed = (snapshot.lists && snapshot.lists.all) || [];
       if (!listed.length) {
         para('No issues found in completed checks.', { size: 10, color: C.slate });
       }
-      listed.forEach(function (item, idx) {
-        ensure(7.2);
-        if (idx % 2 === 1 && !st.dry) {
-          fill(C.soft);
-          doc.rect(M, st.y, CW, 7.2, 'F');
-        }
-        indexSlots.push({ y: st.y + 1.8, ref: item.ref, page: pageNo() });
+      listed.forEach(function (item) {
+        ensure(8);
+        indexSlots.push({ y: st.y + 1.4, ref: item.ref, page: pageNo() });
         font(8, 'normal', 'courier');
-        color(C.muted);
-        put(item.ref, M + 2, st.y + 1.8);
-        font(9, 'normal');
+        color(C.faint);
+        put(item.ref, M, st.y + 1.4);
+        font(9.3, 'normal');
         color(C.ink);
         var name = titleFor(item);
-        while (width(name, 9) > CW - 68 && name.length > 8) name = name.slice(0, -2);
+        while (width(name, 9.3) > sevColX - 26 - (M + 14) && name.length > 8) name = name.slice(0, -2);
         if (name !== titleFor(item)) name += '...';
-        put(name, M + 16, st.y + 1.8);
-        font(8.5, 'bold');
+        put(name, M + 14, st.y + 1.4);
+        var nameEnd = M + 14 + width(name, 9.3);
+        font(8.3, 'bold');
         color(item.informational ? C.muted : sevColor(item.severity));
-        put(item.informational ? 'Note' : severityLabel(item.severity), M + CW - 42, st.y + 1.8);
-        st.y += 7.2;
+        var sevTxt = item.informational ? 'Note' : severityLabel(item.severity);
+        put(sevTxt, sevColX - 20, st.y + 1.4);
+        dotLeader(nameEnd + 2, sevColX - 22, st.y + 3.2);
+        st.y += 7.6;
       });
+      st.y += 4;
       stroke(C.line);
-      doc.setLineWidth(0.3);
       doc.line(M, st.y, M + CW, st.y);
-      st.y += 10;
+      st.y += 9;
 
-      font(11, 'bold');
-      color(C.navy);
-      put('Also in this report', M, st.y);
-      st.y += 6;
+      subTitle('Also in this report');
       ['Check results', 'Checks run'].forEach(function (name) {
         ensure(8);
-        sectionSlots.push({ y: st.y, name: name, page: pageNo() });
-        font(10, 'normal');
+        sectionSlots.push({ y: st.y + 1.4, name: name, page: pageNo() });
+        font(9.3, 'normal');
         color(C.ink);
-        put(name, M, st.y);
-        st.y += 7;
+        put(name, M, st.y + 1.4);
+        dotLeader(M + width(name, 9.3) + 2, M + CW - 10, st.y + 3.2);
+        st.y += 7.6;
       });
     }
 
@@ -1638,16 +1623,18 @@
       var h = lineH(size, 1.35);
 
       function header() {
-        fill(C.navy);
-        doc.rect(M, st.y, CW, 7, 'F');
         font(7, 'bold');
-        color(C.white);
+        color(C.muted);
         var hx = M;
         ['AREA', 'CHECK', 'RESULT', 'STATUS'].forEach(function (t, i) {
-          put(t, hx + 2, st.y + 2, { charSpace: 0.3 });
+          put(t, hx + (i ? 2.5 : 0), st.y, { charSpace: 0.3 });
           hx += cols[i];
         });
-        st.y += 7;
+        st.y += 4.5;
+        stroke(C.line);
+        doc.setLineWidth(0.3);
+        doc.line(M, st.y, M + CW, st.y);
+        st.y += 3.5;
       }
 
       ensure(20);
@@ -1710,33 +1697,41 @@
         st.y += 1.5;
       }
 
-      ensure(32);
+      ensure(30);
       openFinding = { ref: item.ref, title: titleFor(item) };
       if (!st.dry) findingPages[item.ref] = pageNo();
-      if (!st.dry) {
-        fill(C.soft);
-        stroke(C.line);
-        doc.setLineWidth(0.3);
-        doc.roundedRect(M, st.y, CW, 14, 1.2, 1.2, 'FD');
-        fill(item.informational ? C.info : sevColor(item.severity));
-        doc.rect(M, st.y, 1.5, 14, 'F');
-      }
+
+      // Plain typeset header: ref, title and severity as text and a small
+      // colour mark, not a bordered card.
+      var y0 = st.y;
       font(8, 'bold', 'courier');
-      color(C.muted);
-      put(item.ref, M + 4, st.y + 2);
-      font(8, 'bold');
+      color(C.faint);
+      put(item.ref, M, y0 + 0.4);
+      var sevSize = 8.3;
+      font(sevSize, 'bold');
+      var sevW = width(sevWord.toUpperCase(), sevSize, 'bold');
+      var titleW = CW - 16 - sevW - 8;
+      font(12.5, 'bold', 'times');
+      color(C.ink);
+      put(wrap(titleFor(item), 12.5, 'bold', titleW, 'times')[0] || '', M + 15, y0 - 1.1);
+      if (!st.dry) {
+        fill(item.informational ? C.info : sevColor(item.severity));
+        doc.rect(M + CW - 3 - sevW - 3.6, y0 + 1.5, 2.2, 2.2, 'F');
+      }
+      font(sevSize, 'bold');
       color(item.informational ? C.info : sevColor(item.severity));
-      put(sevWord.toUpperCase(), M + CW - 3, st.y + 2, { align: 'right', charSpace: 0.3 });
+      put(sevWord.toUpperCase(), M + CW - 3, y0, { align: 'right', charSpace: 0.3 });
       var area = areaFor(item);
       if (area) {
-        font(7.5, 'normal');
+        font(7.3, 'normal');
         color(C.muted);
-        put(area, M + CW - 3, st.y + 7.5, { align: 'right' });
+        put(area, M + CW - 3, y0 + 6.4, { align: 'right' });
       }
-      font(11, 'bold');
-      color(C.navy);
-      put(wrap(titleFor(item), 11, 'bold', CW - 52)[0] || '', M + 4, st.y + 7);
-      st.y += 18;
+      st.y = y0 + 13;
+      stroke(C.line);
+      doc.setLineWidth(0.3);
+      doc.line(M, st.y, M + CW, st.y);
+      st.y += 5.5;
 
       var lines = returnedLines(item);
       if (lines.length) field('Found', function () { bullets(lines, x, { size: 9 }); });
@@ -1806,14 +1801,16 @@
       var cols = [44, CW - 44 - 26, 26];
       var size = 8.4;
       var h = lineH(size, 1.35);
-      fill(C.navy);
-      doc.rect(M, st.y, CW, 7, 'F');
       font(7, 'bold');
-      color(C.white);
-      put('CHECK', M + 2, st.y + 2, { charSpace: 0.3 });
-      put('WHAT IT COVERS', M + cols[0] + 2, st.y + 2, { charSpace: 0.3 });
-      put('STATUS', M + cols[0] + cols[1] + 2, st.y + 2, { charSpace: 0.3 });
-      st.y += 7;
+      color(C.muted);
+      put('CHECK', M, st.y, { charSpace: 0.3 });
+      put('WHAT IT COVERS', M + cols[0], st.y, { charSpace: 0.3 });
+      put('STATUS', M + cols[0] + cols[1], st.y, { charSpace: 0.3 });
+      st.y += 4.5;
+      stroke(C.line);
+      doc.setLineWidth(0.3);
+      doc.line(M, st.y, M + CW, st.y);
+      st.y += 4;
       cov.requestedIds.forEach(function (id, idx) {
         var m = MODULES[id] || { label: humanizeId(id), covers: '' };
         var ls = wrap(m.covers, size, 'normal', cols[1] - 5);
@@ -1873,31 +1870,26 @@
 
     /* ----- running header and footer ----- */
 
+    // A slim rule above and below the body, not a full-bleed colour bar.
     function chrome() {
       var total = doc.getNumberOfPages();
       for (var p = 2; p <= total; p++) {
         doc.setPage(p);
-        fill(C.navy);
-        doc.rect(0, 0, W, 12, 'F');
-        font(8, 'bold');
-        color(C.white);
-        put(domain, M, 3.2);
-        font(7.5, 'normal');
-        color([191, 219, 254]);
-        doc.text(pdfText(pageSection[p] || company || 'Assessment'), W - M, 3.4, { align: 'right', baseline: 'top' });
-
+        font(7.5, 'bold');
+        color(C.ink);
+        put(domain, M, 9, { charSpace: 0.2 });
+        font(7, 'bold');
+        color(C.muted);
+        doc.text(pdfText((pageSection[p] || '').toUpperCase() || (company || 'Assessment').toUpperCase()), W - M, 9.3, { align: 'right', baseline: 'top', charSpace: 0.4 });
         stroke(C.line);
         doc.setLineWidth(0.3);
+        doc.line(M, 14.5, W - M, 14.5);
+
         doc.line(M, H - 14.5, W - M, H - 14.5);
         font(7.2, 'normal');
         color(C.muted);
         put((formatLongDate(snapshot.startedAt) ? 'Checked ' + formatLongDate(snapshot.startedAt) : 'Website health report') +
           (snapshot.investigationId ? '  |  ' + snapshot.investigationId : ''), M, H - 11.5);
-        font(7.2, 'bold');
-        color(C.navy);
-        doc.text(pdfText(pageSection[p] || ''), W / 2, H - 11.5, { align: 'center', baseline: 'top' });
-        font(7.2, 'normal');
-        color(C.muted);
         doc.text('Page ' + p + ' of ' + total, W - M, H - 11.5, { align: 'right', baseline: 'top' });
       }
     }

@@ -365,6 +365,25 @@
     });
   }
 
+  // Probe output, not the generated explanation. A grouped issue keeps the
+  // individual check messages and drops the summary sentence.
+  function returnedLines(item) {
+    var ev = evidenceFor(item);
+    if (ev.length) return ev;
+    var obs = observationFor(item);
+    return obs ? [obs] : [];
+  }
+
+  function firstChange(item) {
+    var blocks = remediationFor(item);
+    var i;
+    for (i = 0; i < blocks.length; i++) {
+      if (blocks[i].steps && blocks[i].steps.length) return blocks[i].steps[0];
+      if (blocks[i].text) return blocks[i].text;
+    }
+    return '';
+  }
+
   function impactFor(item) {
     var d = item.data || {};
     if (item.type === 'group') return PATTERN_IMPACT[d.pattern_id] || '';
@@ -872,8 +891,8 @@
     var verify = snapshot.needsVerify || [];
     var head = '<section class="hr-focus">' +
       '<div class="hr-section-head">' +
-        '<h2 class="hr-h2">Focus first</h2>' +
-        '<p class="hr-lead">Confirmed issues to fix first, ordered by severity. Low-priority and informational items are in the full report.</p>' +
+        '<h2 class="hr-h2">Open findings</h2>' +
+        '<p class="hr-lead">The highest confirmed items. The PDF has every check result, the change, and the command to recheck.</p>' +
       '</div>';
 
     if (!focus.length) {
@@ -894,10 +913,9 @@
               '<h3 class="hr-focus-title">' + escapeHtml(titleFor(item)) + '</h3>' +
             '</div>' +
             '<dl class="hr-focus-dl">' +
-              '<div><dt>Observation</dt><dd>' + escapeHtml(observationFor(item)) + '</dd></div>' +
-              (impactFor(item) ? '<div><dt>Why it matters</dt><dd>' + escapeHtml(impactFor(item)) + '</dd></div>' : '') +
-              (nextStepFor(item) ? '<div><dt>First step</dt><dd>' + escapeHtml(nextStepFor(item)) + '</dd></div>' : '') +
-              (v.commands.length ? '<div><dt>Verify</dt><dd><code>' + escapeHtml(v.commands[0]) + '</code></dd></div>' : '') +
+              '<div><dt>Returned</dt><dd>' + escapeHtml(returnedLines(item).join(' ')) + '</dd></div>' +
+              (firstChange(item) ? '<div><dt>Change</dt><dd>' + escapeHtml(firstChange(item)) + '</dd></div>' : '') +
+              (v.commands.length ? '<div><dt>Recheck</dt><dd><code>' + escapeHtml(v.commands[0]) + '</code></dd></div>' : '') +
             '</dl>' +
           '</div>' +
         '</li>';
@@ -952,36 +970,11 @@
     lines.push('- **Profile:** ' + snapshot.profileLabel);
     if (snapshot.startedAt) lines.push('- **Checked at:** ' + formatUtc(snapshot.startedAt));
     if (snapshot.investigationId) lines.push('- **Report ID:** ' + snapshot.investigationId);
-    lines.push('- **Overall result:** ' + snapshot.headline.text);
+    lines.push('- **Result:** ' + snapshot.headline.text);
     lines.push('');
-    lines.push('## Executive summary');
-    lines.push('');
-    summaryParagraphs(snapshot).forEach(function (p) { lines.push(p); lines.push(''); });
-
-    lines.push('## Focus first');
-    lines.push('');
-    if (!snapshot.focus.length) {
-      lines.push(snapshot.findingsCount === 0
-        ? 'No issues found in completed checks.'
-        : 'No confirmed high or medium priority issues from this check.');
-      lines.push('');
-    } else {
-      snapshot.focus.forEach(function (item, i) {
-        lines.push((i + 1) + '. **' + titleFor(item) + '** (' + severityLabel(item.severity) + '): ' + (nextStepFor(item) || observationFor(item)));
-      });
-      lines.push('');
-    }
-    if (snapshot.needsVerify.length) {
-      lines.push('## Needs verification');
-      lines.push('');
-      snapshot.needsVerify.forEach(function (item) {
-        lines.push('- **' + titleFor(item) + ':** ' + (observationFor(item) || 'Partial evidence'));
-      });
-      lines.push('');
-    }
 
     if (snapshot.posture.length) {
-      lines.push('## Security posture overview');
+      lines.push('## Check results');
       lines.push('');
       lines.push('| Area | Check | Result | Status |');
       lines.push('| --- | --- | --- | --- |');
@@ -991,24 +984,24 @@
       lines.push('');
     }
 
-    lines.push('## Detailed findings');
+    lines.push('## Findings');
     lines.push('');
     if (!snapshot.lists.all.length) {
       lines.push('No issues found in completed checks.');
       lines.push('');
     } else {
       snapshot.lists.all.forEach(function (item) {
-        lines.push('### ' + item.ref + ' ' + titleFor(item) + ' [' + (item.informational ? 'INFORMATIONAL' : severityLabel(item.severity).toUpperCase()) + ']');
+        var tag = item.informational ? 'NOTE' : severityLabel(item.severity).toUpperCase();
+        if (confidenceOf(item) === 'partial') tag += ', PARTIAL';
+        lines.push('### ' + item.ref + ' ' + titleFor(item) + ' [' + tag + ']');
         lines.push('');
-        lines.push('- **Observed:** ' + observationFor(item));
-        evidenceFor(item).forEach(function (e) { lines.push('- **Evidence:** ' + e); });
-        if (impactFor(item)) lines.push('- **Why it matters:** ' + impactFor(item));
-        if (riskFor(item)) lines.push('- **Risk if not addressed:** ' + riskFor(item));
+        lines.push('Returned:');
+        returnedLines(item).forEach(function (e) { lines.push('- ' + e); });
         lines.push('');
         remediationFor(item).forEach(function (r) {
           if (r.heading) lines.push('**' + r.heading + '**');
-          if (r.text) lines.push(r.text);
-          r.steps.forEach(function (s, i) { lines.push((i + 1) + '. ' + s); });
+          if (r.steps.length) r.steps.forEach(function (s, i) { lines.push((i + 1) + '. ' + s); });
+          else if (r.text) lines.push(r.text);
           lines.push('');
         });
         var ex = exampleFor(item);
@@ -1019,7 +1012,7 @@
           lines.push('');
         }
         var v = verifyFor(item, snapshot.domain);
-        lines.push('**Verify:** ' + v.expect);
+        lines.push('Recheck: ' + v.expect);
         if (v.commands.length) {
           lines.push('');
           lines.push('```');
@@ -1298,10 +1291,12 @@
     // minAfter keeps the heading on the same page as the start of its content.
     function sectionTitle(num, title, intro, minAfter) {
       var draw = function () {
-        font(9, 'bold');
-        color(C.tealDark);
-        put(num, M, st.y, { charSpace: 0.5 });
-        st.y += 5;
+        if (num) {
+          font(9, 'bold');
+          color(C.tealDark);
+          put(num, M, st.y, { charSpace: 0.5 });
+          st.y += 5;
+        }
         font(18, 'bold');
         color(C.navy);
         put(title, M, st.y);
@@ -1414,28 +1409,22 @@
       font(16, 'bold');
       color(C.navy);
       put(head.text, left + 8, st.y + 0.4);
-      st.y += 16;
-
-      var tileW = (contentW - 9) / 4;
-      SEV_ORDER.forEach(function (sev, i) {
-        var tx = left + i * (tileW + 3);
-        font(20, 'bold');
-        color(snapshot.counts[sev] ? C.navy : C.faint);
-        put(String(snapshot.counts[sev]), tx, st.y);
-        fill(sevColor(sev));
-        doc.rect(tx, st.y + 9.2, 12, 1.1, 'F');
-        font(7, 'bold');
-        color(C.muted);
-        put(severityLabel(sev).toUpperCase(), tx, st.y + 12.4, { charSpace: 0.35 });
+      st.y += 14;
+      var countBits = [];
+      SEV_ORDER.forEach(function (sev) {
+        if (snapshot.counts[sev]) countBits.push(snapshot.counts[sev] + ' ' + sev);
       });
-      st.y += 22;
-      if (snapshot.counts.informational) {
-        font(8, 'normal');
-        color(C.muted);
-        put('Plus ' + plural(snapshot.counts.informational, 'informational observation') + ', recorded for context only.', left, st.y);
-        st.y += 8;
-      }
-
+      var issueTotal = SEV_ORDER.reduce(function (n, sev) { return n + snapshot.counts[sev]; }, 0);
+      var countLine = issueTotal
+        ? (plural(issueTotal, 'finding') + ': ' + countBits.join(', ') + '.')
+        : 'No findings in the completed checks.';
+      if (snapshot.counts.informational) countLine += ' ' + plural(snapshot.counts.informational, 'note') + ', no change required.';
+      font(11, 'normal');
+      color(C.slate);
+      wrap(countLine, 11, 'normal', contentW).forEach(function (ln) {
+        put(ln, left, st.y);
+        st.y += 5;
+      });
       st.y += 6;
       var cov = snapshot.coverage;
       var cells = [
@@ -1461,15 +1450,33 @@
         put(cell[1], cx, cy + 4.6);
       });
 
-      var tocY = 218;
-      font(7, 'bold');
-      color(C.teal);
-      put('IN THIS REPORT', left, tocY, { charSpace: 0.4 });
-      ['01   Executive summary', '02   Priority actions', '03   Security posture', '04   Detailed findings', '05   Scope and method'].forEach(function (line, i) {
-        font(9.5, 'normal');
-        color(C.navy);
-        put(line, left, tocY + 6 + i * 5.2);
-      });
+      var listed = (snapshot.lists && snapshot.lists.all) || [];
+      if (listed.length) {
+        var listY = st.y + 56;
+        font(7, 'bold');
+        color(C.teal);
+        put('FINDINGS', left, listY, { charSpace: 0.4 });
+        listed.slice(0, 8).forEach(function (item, i) {
+          var y = listY + 6.5 + i * 5.4;
+          font(8, 'bold', 'courier');
+          color(C.muted);
+          put(item.ref, left, y);
+          font(8, 'bold');
+          color(item.informational ? C.info : sevColor(item.severity));
+          put(item.informational ? 'Note' : severityLabel(item.severity), left + 14, y);
+          font(9, 'normal');
+          color(C.ink);
+          var name = titleFor(item);
+          while (width(name, 9) > contentW - 40 && name.length > 8) name = name.slice(0, -2);
+          if (name !== titleFor(item)) name += '…';
+          put(name, left + 36, y);
+        });
+        if (listed.length > 8) {
+          font(8, 'normal');
+          color(C.muted);
+          put('+' + (listed.length - 8) + ' more in the findings section', left, listY + 6.5 + 8 * 5.4);
+        }
+      }
 
       var dl = wrap(snapshot.disclaimer, 7.4, 'normal', contentW);
       font(7.4, 'normal');
@@ -1477,161 +1484,12 @@
       dl.forEach(function (ln, i) { put(ln, left, 274 + i * 3.4); });
     }
 
-    /* ----- executive summary ----- */
-
-    function executiveSummary() {
-      sectionTitle('01', 'Executive summary');
-      summaryParagraphs(snapshot).forEach(function (p) { para(p, { size: 10, color: C.slate, gap: 3.2, lh: 1.5 }); });
-      st.y += 2;
-
-      var cov = snapshot.coverage;
-      var issueTotal = SEV_ORDER.reduce(function (n, s) { return n + snapshot.counts[s]; }, 0);
-      var tiles = [
-        ['Issues to address', String(issueTotal), null],
-        ['Highest severity', snapshot.headline.severity ? severityLabel(snapshot.headline.severity) : 'None', snapshot.headline.severity],
-        ['Checks completed', cov.completed + ' / ' + cov.requested, null],
-        ['Check duration', formatDuration(snapshot.durationMs), null]
-      ];
-      var tw = (CW - 3 * 4) / 4;
-      ensure(26);
-      tiles.forEach(function (t, i) {
-        var tx = M + i * (tw + 4);
-        fill(C.soft);
-        stroke(C.line);
-        doc.setLineWidth(0.2);
-        doc.roundedRect(tx, st.y, tw, 21, 1.5, 1.5, 'FD');
-        font(6.8, 'bold');
-        color(C.muted);
-        put(t[0].toUpperCase(), tx + 4, st.y + 4, { charSpace: 0.3 });
-        font(15, 'bold');
-        color(t[2] ? sevColor(t[2]) : C.navy);
-        put(t[1], tx + 4, st.y + 10);
-      });
-      st.y += 21 + 7;
-
-      // Severity distribution bar.
-      if (issueTotal) {
-        ensure(18);
-        label('Issues by severity', M, { color: C.muted, after: 4.5 });
-        var x = M;
-        SEV_ORDER.forEach(function (sev) {
-          var n = snapshot.counts[sev];
-          if (!n) return;
-          var w = CW * n / issueTotal;
-          fill(sevColor(sev));
-          doc.rect(x, st.y, w, 3.4, 'F');
-          x += w;
-        });
-        st.y += 6.5;
-        var lx = M;
-        SEV_ORDER.forEach(function (sev) {
-          fill(sevColor(sev));
-          doc.rect(lx, st.y + 0.6, 2.6, 2.6, 'F');
-          font(8, 'normal');
-          color(C.slate);
-          var t = severityLabel(sev) + '  ' + snapshot.counts[sev];
-          put(t, lx + 4, st.y);
-          lx += width(t, 8) + 12;
-        });
-        st.y += 9;
-      }
-
-      if (cov.failed || cov.skipped) {
-        var names = cov.failIds.concat(cov.skipIds).map(function (id) { return (MODULES[id] && MODULES[id].label) || id; });
-        callout('Coverage gap', 'These checks did not complete, so the related areas were not evaluated: ' + joinList(names) + '.', C.medium);
-      }
-    }
-
-    function callout(title, text, accent) {
-      var x = M + 5;
-      var w = CW - 9;
-      var body = function () {
-        st.y += 3.6;
-        label(title, x, { color: accent, after: 4.6 });
-        para(text, { x: x, w: w, size: 9, color: C.slate, gap: 0 });
-        st.y += 3.4;
-      };
-      var h = measure(body);
-      ensure(h);
-      if (!st.dry) {
-        fill(tint(accent, 0.92));
-        doc.rect(M, st.y, CW, h, 'F');
-        fill(accent);
-        doc.rect(M, st.y, 1.1, h, 'F');
-      }
-      body();
-      st.y += 5;
-    }
-
-    /* ----- priority actions ----- */
-
-    function priorityActions() {
-      st.y += 4;
-      sectionTitle('02', 'Priority actions', 'The confirmed issues to fix first, ordered by severity. Each one is covered in full, with fix steps and a verification command, under Detailed findings.', 42);
-      if (!snapshot.focus.length) {
-        callout('Nothing urgent', snapshot.findingsCount === 0
-          ? 'No issues were found in the completed checks.'
-          : 'No confirmed high or medium priority issues. The remaining low-priority items are listed under Detailed findings.', C.pass);
-      }
-      snapshot.focus.forEach(function (item, idx) {
-        var x = M + 15;
-        var w = CW - 20;
-        var body = function () {
-          st.y += 4.5;
-          var cx = x;
-          cx += sevChip(item.severity, cx, st.y) + 2;
-          var eff = effortFor(item);
-          if (eff) cx += chip('Effort: ' + eff, cx, st.y, C.slate, C.line) + 2;
-          font(7.5, 'bold', 'courier');
-          color(C.muted);
-          put(item.ref, M + CW - 4, st.y + 1, { align: 'right' });
-          st.y += 7.5;
-          wrap(titleFor(item), 12, 'bold', w).forEach(function (ln) {
-            font(12, 'bold');
-            color(C.navy);
-            put(ln, x, st.y);
-            st.y += lineH(12, 1.3);
-          });
-          st.y += 1.5;
-          para(observationFor(item), { x: x, w: w, size: 9.2, color: C.slate, gap: 2.2 });
-          var step = nextStepFor(item);
-          if (step) {
-            label('First step', x, { after: 4.2 });
-            para(step, { x: x, w: w, size: 9.2, color: C.ink, gap: 0 });
-          }
-          st.y += 4;
-        };
-        var h = measure(body);
-        ensure(h);
-        if (!st.dry) {
-          fill(C.soft);
-          stroke(C.line);
-          doc.setLineWidth(0.2);
-          doc.roundedRect(M, st.y, CW, h, 1.6, 1.6, 'FD');
-          fill(sevColor(item.severity));
-          doc.rect(M, st.y + 1.6, 1.1, h - 3.2, 'F');
-          fill(C.teal);
-          doc.roundedRect(M + 5, st.y + 5, 7, 7, 1.2, 1.2, 'F');
-          font(10, 'bold');
-          color(C.white);
-          doc.text(String(idx + 1), M + 8.5, st.y + 8.5, { align: 'center', baseline: 'middle' });
-        }
-        body();
-        st.y += 4;
-      });
-
-      if (snapshot.needsVerify.length) {
-        callout('Needs verification', 'Evidence for these items is incomplete, so confirm them before acting: ' +
-          snapshot.needsVerify.map(function (i) { return titleFor(i); }).join('; ') + '.', C.info);
-      }
-    }
-
     /* ----- posture table ----- */
 
     function postureTable() {
       if (!snapshot.posture.length) return;
       st.y += 4;
-      sectionTitle('03', 'Security posture overview', 'What each completed check observed. Pass means nothing was flagged; it is not a guarantee.', 30);
+      sectionTitle('', 'Check results', 'A pass is a check that returned nothing the rules flag.', 24);
       var cols = [24, 38, CW - 24 - 38 - 29, 29];
       var size = 8.4;
       var h = lineH(size, 1.35);
@@ -1695,116 +1553,103 @@
     /* ----- detailed findings ----- */
 
     function findingBlock(item) {
-      var x = M + 6;
-      var w = CW - 8;
+      var x = M + 4;
+      var w = CW - 6;
+      var sevWord = item.informational ? 'Note' : severityLabel(item.severity);
+      if (confidenceOf(item) === 'partial') sevWord += ', partial';
 
-      var headerBody = function () {
-        st.y += 4;
-        var cx = x;
+      function field(title, fn) {
+        ensure(12);
+        font(8, 'bold');
+        color(C.tealDark);
+        put(title, x, st.y);
+        st.y += 4.4;
+        fn();
+      }
+
+      var head = function () {
         font(8, 'bold', 'courier');
         color(C.muted);
-        put(item.ref, cx, st.y + 0.9);
-        cx += width(item.ref, 8, 'bold', 'courier') + 3;
-        cx += sevChip(item.severity, cx, st.y, item.informational) + 2;
-        var conf = confidenceOf(item);
-        cx += chip(conf === 'partial' ? 'Partial evidence' : 'Confirmed', cx, st.y,
-          conf === 'partial' ? C.medium : C.tealDark, conf === 'partial' ? tint(C.medium, 0.88) : tint(C.tealDark, 0.9)) + 2;
-        var eff = effortFor(item);
-        if (eff) chip('Effort: ' + eff, cx, st.y, C.slate, C.line);
+        put(item.ref, x, st.y);
+        font(8, 'bold');
+        color(item.informational ? C.info : sevColor(item.severity));
+        put(sevWord, x + 14, st.y);
         var area = areaFor(item);
         if (area) {
-          font(7.5, 'normal');
+          font(8, 'normal');
           color(C.muted);
-          put(area, M + CW - 4, st.y + 1, { align: 'right' });
+          put(area, M + CW - 2, st.y, { align: 'right' });
         }
-        st.y += 8;
-        wrap(titleFor(item), 13, 'bold', w - 4).forEach(function (ln) {
-          font(13, 'bold');
+        st.y += 5.5;
+        wrap(titleFor(item), 12.5, 'bold', w).forEach(function (ln) {
+          font(12.5, 'bold');
           color(C.navy);
           put(ln, x, st.y);
-          st.y += lineH(13, 1.3);
+          st.y += lineH(12.5, 1.25);
         });
-        st.y += 2.5;
+        st.y += 1.5;
       };
 
-      var hh = measure(headerBody);
-      ensure(hh + 30);
+      ensure(measure(head) + 16);
       if (!st.dry) {
-        fill(C.soft);
-        doc.rect(M, st.y, CW, hh, 'F');
+        fill(item.informational ? C.info : sevColor(item.severity));
+        doc.rect(M, st.y, 1.3, 4.2, 'F');
       }
       st.bar = { x: M, y0: st.y, color: item.informational ? C.info : sevColor(item.severity) };
-      headerBody();
-      st.y += 4;
+      head();
 
-      function section(title, fn) {
-        ensure(14);
-        label(title, x, { after: 4.6 });
-        fn();
-        st.y += 1.2;
-      }
+      var lines = returnedLines(item);
+      if (lines.length) field('Returned', function () { bullets(lines, x, { size: 9 }); });
 
-      section('Observed', function () { para(observationFor(item), { x: x, w: w, size: 9.5, color: C.ink }); });
-      var ev = evidenceFor(item);
-      if (ev.length) section('Evidence from the check', function () { bullets(ev, x); });
-      var impact = impactFor(item);
-      var urgency = urgencyFor(item);
-      if (impact || urgency) {
-        section('Why it matters', function () {
-          if (impact) para(impact, { x: x, w: w });
-          if (urgency) para('Urgency: ' + urgency, { x: x, w: w, style: 'italic', color: C.muted });
-        });
-      }
-      var risk = riskFor(item);
-      if (risk) section('Risk if not addressed', function () { para(risk, { x: x, w: w }); });
-
-      var rem = remediationFor(item);
+      var rem = remediationFor(item).filter(function (r) { return (r.steps && r.steps.length) || r.text; });
       if (rem.length) {
-        section('How to fix', function () {
+        field('Change', function () {
           rem.forEach(function (r) {
             if (r.heading) {
-              ensure(12);
+              ensure(8);
               font(9.5, 'bold');
               color(C.navy);
               put(r.heading, x, st.y);
-              st.y += 5;
+              st.y += 4.6;
             }
-            if (r.text) para(r.text, { x: x, w: w, gap: 1.6 });
-            if (r.steps.length) bullets(r.steps, x, { numbered: true });
+            if (r.steps.length) bullets(r.steps, x, { numbered: true, size: 9 });
+            else para(r.text, { x: x, w: w, size: 9, gap: 1.4 });
           });
         });
       }
+
       var ex = exampleFor(item);
-      if (ex.length) section('Example configuration', function () { codeBox(ex, x, w); });
+      if (ex.length) field('Example', function () { codeBox(ex, x, w); });
+
       var v = verifyFor(item, domain);
-      section('How to verify', function () {
+      field('Recheck', function () {
         if (v.commands.length) codeBox(v.commands, x, w);
-        para('Expected: ' + v.expect, { x: x, w: w, size: 9 });
+        para(v.expect, { x: x, w: w, size: 9, gap: 1 });
       });
+
       var refs = referencesFor(item);
       if (refs.length) {
-        section('References', function () {
-          refs.forEach(function (r) {
-            ensure(4.5);
-            font(8, 'normal');
-            color(C.tealDark);
-            if (!st.dry) doc.textWithLink(pdfText(r), x, st.y + 2.8, { url: r });
-            st.y += 4.4;
-          });
+        refs.forEach(function (r) {
+          ensure(4.2);
+          font(7.5, 'normal');
+          color(C.tealDark);
+          if (!st.dry) doc.textWithLink(pdfText(r), x, st.y + 2.6, { url: r });
+          st.y += 4;
         });
+        st.y += 1;
       }
-      st.y += 1;
+
       closeBar();
       st.bar = null;
-      st.y += 9;
+      st.y += 7;
     }
 
     function detailedFindings() {
-      if (st.y > TOP + 110) newPage();
-      else st.y += 8;
-      sectionTitle('04', 'Detailed findings', 'Every flagged issue, most severe first. Each entry records what was observed, why it matters, how to fix it and how to confirm the fix.', 60);
+      if (st.y > TOP + 90) newPage();
+      else if (st.y > TOP + 4) st.y += 6;
+      sectionTitle('', 'Findings', '', 28);
       if (!snapshot.lists.all.length) {
-        callout('No findings', 'No issues were found in the completed checks.', C.pass);
+        para('No issues found in completed checks.', { size: 10, color: C.slate });
         return;
       }
       snapshot.lists.all.forEach(findingBlock);
@@ -1814,8 +1659,7 @@
 
     function scopeAndMethod() {
       newPage();
-      sectionTitle('05', 'Scope, method and limitations');
-      subTitle('Checks performed');
+      sectionTitle('', 'Checks run');
       var cov = snapshot.coverage;
       var cols = [44, CW - 44 - 26, 26];
       var size = 8.4;
@@ -1851,23 +1695,6 @@
       doc.setLineWidth(0.25);
       doc.line(M, st.y, M + CW, st.y);
       st.y += 8;
-
-      subTitle('Severity and confidence');
-      var defs = SEVERITY_DEFINITIONS.map(function (d) { return { chipFn: function (y) { sevChip(d[0], M, y); }, text: d[1] }; }).concat([
-        { chipFn: function (y) { chip('Confirmed', M, y, C.tealDark, tint(C.tealDark, 0.9)); }, text: 'The check observed the issue directly.' },
-        { chipFn: function (y) { chip('Partial evidence', M, y, C.medium, tint(C.medium, 0.88)); }, text: 'Part of the supporting data was missing. Verify before acting.' },
-        { chipFn: function (y) { sevChip(null, M, y, true); }, text: 'Recorded for context. Not counted as an issue and not ranked as a priority.' }
-      ]);
-      defs.forEach(function (d) {
-        var ls = wrap(d.text, 9, 'normal', CW - 32);
-        ensure(ls.length * lineH(9) + 3);
-        d.chipFn(st.y);
-        font(9, 'normal');
-        color(C.slate);
-        ls.forEach(function (ln, i) { put(ln, M + 32, st.y + 0.6 + i * lineH(9)); });
-        st.y += Math.max(6.4, ls.length * lineH(9) + 2.2);
-      });
-      st.y += 6;
 
       // Limitations, disclaimer and report details stay together on one page.
       var closing = function () {
@@ -1955,8 +1782,6 @@
     doc.addPage();
     paintPaper();
     st.y = TOP;
-    executiveSummary();
-    priorityActions();
     postureTable();
     detailedFindings();
     scopeAndMethod();

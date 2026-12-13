@@ -5,8 +5,8 @@ What changed in each version, newest first.
 ## Unreleased
 
 ### Added
-- **White-label PDF reports.** After a check, add your company name and logo (stored in this browser only), then click Open PDF. The report opens in a new tab as a warm paper document with a forest-green side panel and copper rules: a cover page, an executive summary, priority actions, a posture overview of every completed check, a detailed entry per finding with fix steps and a verification command, and a scope and limitations page. Every page after the cover has a running header with your branding and numbered footers. It is drawn as vector text with a bundled copy of jsPDF, so it stays sharp and searchable.
-- **Focus first.** Up to three confirmed actions ranked by severity, with observation, impact, first step and a command to verify the fix. Partial evidence is listed separately, and informational observations never take a Focus slot.
+- **White-label PDF reports.** After a check, add your company name and logo (stored in this browser only), then click Open PDF. The report opens in a new tab as a warm paper document with a forest-green side panel and copper rules. Inside, it is a check log: the value each check returned, then each finding as the probe output, the change, and a command to recheck. Every page after the cover has a running header with your branding and numbered footers. It is drawn as vector text with a bundled copy of jsPDF, so it stays sharp and searchable.
+- **Open findings.** The page lists the highest confirmed items as what the check returned and the change to make. Partial evidence stays out of that list.
 - **Full-check findings.** DNS propagation problems, HTTP/HTTPS reachability and traceroute loss are now explained as findings (no new network probes).
 
 ### Fixed

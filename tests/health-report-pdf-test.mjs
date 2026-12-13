@@ -91,7 +91,7 @@ for (const c of cases) {
     const bytes = Buffer.from(doc.output('arraybuffer'));
     const label = `${c.name}${branded ? ' (branded)' : ''}`;
     assert(bytes.subarray(0, 5).toString() === '%PDF-', `${label}: valid PDF header`);
-    assert(pages >= 4, `${label}: cover plus at least 3 content pages (${pages})`);
+    assert(pages >= 3, `${label}: cover plus at least two content pages (${pages})`);
     if (outDir) {
       const file = join(outDir, `${c.name}${branded ? '-branded' : ''}.pdf`);
       writeFileSync(file, bytes);

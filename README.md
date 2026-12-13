@@ -65,11 +65,10 @@ Here the checker detected Cloudflare, so the instructions mention its dashboard.
 
 To send results to a client or your host, use **Open PDF**, **Copy Markdown**, or **Download .md**. Open PDF builds an A4 report and opens it in a new browser tab. It has:
 
-- a cover page with your logo and company name, the domain, the overall result and issue counts by severity;
-- an executive summary and up to three priority actions;
-- a posture overview of every completed check, marked Pass, a severity, Review or Not checked;
-- a detailed entry for each finding with what was observed, why it matters, fix steps, an example configuration and a `curl` or `dig` command to confirm the fix;
-- the scope, severity definitions and limitations.
+- a cover page with your logo and company name, the domain, the result, and the list of findings;
+- a table of every completed check and the value it returned;
+- each finding as the probe output, the change to make, an example where one exists, and a `curl` or `dig` command to recheck;
+- the list of checks that ran, and the limits of a passive check.
 
 Every page after the cover carries your branding, the domain and page numbers. It is a point-in-time passive check, not a security certification.
 

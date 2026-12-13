@@ -65,11 +65,12 @@ Here the checker detected Cloudflare, so the instructions mention its dashboard.
 
 To send results to a client or your host, use **Open PDF**, **Copy Markdown**, or **Download .md**. Open PDF builds an A4 report and opens it in a new browser tab. It has:
 
-- a cover page with your name and logo, the domain, the result, a severity chart, and the check details;
-- a contents page listing every finding with the page it starts on, and a by-category breakdown;
-- a table of every completed check and the value it returned;
-- each finding as the probe output, the change to make, an example where one exists, and a `curl` or `dig` command to recheck;
-- the list of checks that ran, and the limits of a passive check.
+- a cover page with your name or logo, the domain and the date;
+- a one-page summary with a chart of checks passed, findings by severity, and a short line on what each category covers;
+- an index of findings with the page each one is on;
+- each finding on a short card: what was found, how to fix it, an example where one helps, and a `curl` or `dig` command to recheck;
+- every check that ran, grouped by category, with the value it returned;
+- the severity levels and the limits of a passive check.
 
 Every page after the cover carries your branding, the domain and page numbers. It is a point-in-time passive check, not a security certification.
 
@@ -227,7 +228,7 @@ Your copy is not fully self contained. It needs the internet, and some of that t
 - **IP geolocation:** `ip-api.com`, for the server location check.
 - **Fonts:** every page loads Inter and JetBrains Mono from Google Fonts.
 
-The PDF report is built in the visitor's browser with a bundled copy of [jsPDF](https://github.com/parallax/jsPDF) (MIT), so neither the report nor the logo leaves the browser.
+The PDF report is built in the visitor's browser with a bundled copy of [jsPDF](https://github.com/parallax/jsPDF) (MIT), so neither the report nor the logo leaves the browser. It embeds small Latin subsets of [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), served from `html/assets/fonts` under the SIL Open Font License (the licence files sit next to the fonts). If the fonts can't load, the PDF falls back to Helvetica.
 
 Running the checker locally doesn't keep lookups offline. Only check public sites you own or have permission to manage.
 
@@ -248,6 +249,7 @@ html/api/lib/              checks, rules and helpers
 html/api/lib/sie/          the explanation engine and knowledge entries
 html/assets/health-report.js the branded report model and PDF builder
 html/assets/jspdf.umd.min.js bundled jsPDF 2.5.2 (MIT)
+html/assets/fonts/         Inter and JetBrains Mono subsets for the PDF (OFL)
 scripts/check-domain.php   the command line runner
 tests/                     test scripts, no test framework needed
 nginx/                     the Nginx config used by Docker

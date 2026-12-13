@@ -56,6 +56,19 @@ if (!HR || typeof JsPDF !== 'function') {
   process.exit(1);
 }
 
+const fontFiles = {
+  normal: 'Inter-Regular.ttf',
+  medium: 'Inter-Medium.ttf',
+  semibold: 'Inter-SemiBold.ttf',
+  bold: 'Inter-Bold.ttf',
+  mono: 'JetBrainsMono-Regular.ttf',
+};
+let fonts = null;
+if (Object.values(fontFiles).every((f) => existsSync(join(assets, 'fonts', f)))) {
+  fonts = {};
+  for (const [k, f] of Object.entries(fontFiles)) fonts[k] = readFileSync(join(assets, 'fonts', f)).toString('base64');
+}
+
 let logoDataUrl = '';
 if (logoPath) {
   const mime = extname(logoPath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
@@ -86,7 +99,7 @@ for (const c of cases) {
   for (const branded of [false, true]) {
     const brand = branded ? { company, logoDataUrl } : { company: '', logoDataUrl: '' };
     const snap = HR.buildSnapshot(c.report, brand);
-    const doc = HR.buildPdf(snap, JsPDF);
+    const doc = HR.buildPdf(snap, JsPDF, { fonts });
     const pages = doc.getNumberOfPages();
     const bytes = Buffer.from(doc.output('arraybuffer'));
     const label = `${c.name}${branded ? ' (branded)' : ''}`;
@@ -99,6 +112,10 @@ for (const c of cases) {
     }
   }
 }
+
+assert(fonts !== null, 'bundled report fonts are present');
+const fallback = HR.buildPdf(HR.buildSnapshot(cases[1].report, {}), JsPDF);
+assert(Buffer.from(fallback.output('arraybuffer')).subarray(0, 5).toString() === '%PDF-', 'builds with Helvetica when fonts are missing');
 
 const grouped = HR.buildSnapshot(cases[1].report, {});
 const refs = grouped.lists.all.map((i) => i.ref);

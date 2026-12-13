@@ -1,4 +1,4 @@
-/* Public branded health report — warm paper, forest and copper */
+/* Public branded health report: white pages, violet accent, Inter */
 
 /* Mobile menu: solid panel over the page (not trapped inside sticky nav) */
 .mobile-menu {
@@ -24,20 +24,20 @@
 
 :root {
 
-  --hr-navy: #18181b;
-  --hr-slate: #3f3f46;
-  --hr-muted: #71717a;
-  --hr-line: #dfdfe3;
-  --hr-paper: #fbfaf8;
-  --hr-soft: #f4f4f5;
-  --hr-teal: #4f46e5;
-  --hr-teal-soft: #e0e7ff;
+  --hr-navy: #0b0b14;
+  --hr-slate: #374151;
+  --hr-muted: #6b7280;
+  --hr-line: #e5e7eb;
+  --hr-paper: #ffffff;
+  --hr-soft: #f6f6fb;
+  --hr-teal: #5b3df5;
+  --hr-teal-soft: #ece9ff;
   --hr-crit: #b91c1c;
-  --hr-high: #b45309;
-  --hr-med: #926606;
+  --hr-high: #c2410c;
+  --hr-med: #a16207;
   --hr-low: #52525b;
-  --hr-sans: "Source Sans 3", "IBM Plex Sans", "Segoe UI", sans-serif;
-  --hr-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  --hr-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --hr-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 .hr-brand-panel,

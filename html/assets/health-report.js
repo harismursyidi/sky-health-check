@@ -9,7 +9,6 @@
 
   var SEV_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
   var SEV_ORDER = ['critical', 'high', 'medium', 'low'];
-  var SEV_HINTS = { critical: 'act now', high: 'act in days', medium: 'schedule it', low: 'hardening' };
   var BRAND_KEY = 'skyHealthReportBrand';
 
   var CONCEPT_LABELS = {
@@ -1046,45 +1045,50 @@
 
   /* ---------- PDF (vector, jsPDF) ---------- */
 
-  // Warm paper, forest and copper. Deliberately not the navy-and-teal
-  // look used by other security reports.
-  var C = {
-    // Near-black ink for the cover band and headings; no saturated blue panels.
-    navy: [23, 23, 26],
-    navy2: [36, 36, 40],
-    navy3: [23, 23, 26],
-    // Indigo accent used sparingly for kickers, rules and small details only.
-    teal: [79, 70, 229],
-    tealDark: [67, 56, 202],
-    ink: [24, 24, 27],
-    slate: [63, 63, 70],
-    muted: [113, 113, 122],
-    faint: [161, 161, 170],
-    line: [223, 223, 227],
-    soft: [244, 244, 245],
-    code: [250, 250, 249],
-    paper: [251, 250, 248],
-    white: [255, 255, 255],
-    sand: [232, 214, 186],
-    critical: [185, 28, 28],
-    high: [180, 83, 9],
-    medium: [146, 102, 6],
-    low: [82, 82, 91],
-    pass: [21, 128, 61],
-    info: [79, 70, 229],
-    none: [161, 161, 170]
+  // Light, modern layout set in Inter with a violet accent. The fonts are
+  // optional: without them the same layout falls back to Helvetica.
+  var PDF_FONTS = {
+    normal: 'Inter-Regular.ttf',
+    medium: 'Inter-Medium.ttf',
+    semibold: 'Inter-SemiBold.ttf',
+    bold: 'Inter-Bold.ttf',
+    mono: 'JetBrainsMono-Regular.ttf'
   };
 
-  function sevColor(sev) {
-    return C[sev] || C.low;
-  }
+  var AREA_DESC = {
+    Encryption: 'HTTPS certificate, protocol and cipher',
+    Web: 'Security headers, redirects, cookies and speed',
+    Domain: 'Registration expiry and transfer lock',
+    DNS: 'Records, DNSSEC, CAA and resolver consistency',
+    Email: 'Spoofing protection with SPF, DKIM and DMARC',
+    Network: 'Reachability, latency and network path',
+    Hosting: 'Server location and shared hosting'
+  };
 
-  function tint(c, amount) {
-    return c.map(function (v) { return Math.round(v + (255 - v) * amount); });
-  }
+  var P = {
+    accent: '#5B3DF5',
+    accentMid: '#B9AEFF',
+    accentSoft: '#ECE9FF',
+    ringTrack: '#E4E0FA',
+    ink: '#0B0B14',
+    body: '#374151',
+    muted: '#6B7280',
+    faint: '#9CA3AF',
+    line: '#E5E7EB',
+    hair: '#EEF0F3',
+    panel: '#F6F6FB',
+    track: '#E9E9F1',
+    white: '#FFFFFF',
+    code: '#1F2937',
+    critical: '#DC2626',
+    high: '#EA580C',
+    medium: '#CA8A04',
+    low: '#64748B',
+    pass: '#16A34A'
+  };
 
-  function blend(base, over, amount) {
-    return base.map(function (v, i) { return Math.round(v + (over[i] - v) * amount); });
+  function hexRgb(h) {
+    return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   }
 
   function pdfText(s) {
@@ -1101,29 +1105,99 @@
       .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '');
   }
 
+  // Posture rows grouped by area, with pass and issue counts per area.
+  function areaRows(snapshot) {
+    var map = {};
+    var order = [];
+    (snapshot.posture || []).forEach(function (row) {
+      var a = map[row.area];
+      if (!a) {
+        a = map[row.area] = { area: row.area, rows: [], total: 0, pass: 0, issues: 0, notes: 0, skipped: 0, sev: {} };
+        order.push(row.area);
+      }
+      a.rows.push(row);
+      a.total++;
+      if (row.status === 'pass') a.pass++;
+      else if (row.status === 'attention' && row.severity) {
+        a.issues++;
+        a.sev[row.severity] = (a.sev[row.severity] || 0) + 1;
+      } else if (row.status === 'not_checked') a.skipped++;
+      else a.notes++;
+    });
+    return order.map(function (k) {
+      var a = map[k];
+      a.evaluated = a.total - a.skipped;
+      a.worst = SEV_ORDER.filter(function (s) { return a.sev[s]; })[0] || null;
+      return a;
+    });
+  }
+
+  function rowTone(row) {
+    if (row.status === 'pass') return { label: 'Pass', color: P.muted, dot: P.pass };
+    if (row.status === 'attention') return { label: severityLabel(row.severity), color: P[row.severity] || P.low };
+    if (row.status === 'not_checked') return { label: 'Not checked', color: P.faint };
+    if (row.status === 'info') return { label: 'Note', color: P.accent };
+    return { label: 'Review', color: P.low };
+  }
+
+  function areaTone(a) {
+    if (a.worst) return { label: a.issues + (a.issues === 1 ? ' issue' : ' issues'), color: P[a.worst], sub: 'Highest: ' + severityLabel(a.worst) };
+    if (!a.evaluated) return { label: 'Not checked', color: P.faint, sub: '' };
+    if (a.notes) return { label: 'Note', color: P.low, sub: a.notes + (a.notes === 1 ? ' item to review' : ' items to review') };
+    return { label: 'Clear', color: P.pass, sub: '' };
+  }
+
+  function itemTone(item) {
+    if (item.informational) return { label: 'Note', color: P.accent };
+    return { label: severityLabel(item.severity), color: P[item.severity] || P.low };
+  }
+
+  function registerFonts(doc, fonts) {
+    var out = { inter: false, mono: false, has: {} };
+    if (!fonts) return out;
+    ['normal', 'medium', 'semibold', 'bold'].forEach(function (style) {
+      if (!fonts[style]) return;
+      try {
+        doc.addFileToVFS(PDF_FONTS[style], fonts[style]);
+        doc.addFont(PDF_FONTS[style], 'Inter', style);
+        out.has[style] = true;
+      } catch (e) { out.has[style] = false; }
+    });
+    out.inter = !!(out.has.normal && out.has.bold);
+    if (fonts.mono) {
+      try {
+        doc.addFileToVFS(PDF_FONTS.mono, fonts.mono);
+        doc.addFont(PDF_FONTS.mono, 'JetBrainsMono', 'normal');
+        out.mono = true;
+      } catch (e) { out.mono = false; }
+    }
+    return out;
+  }
+
   function buildPdf(snapshot, JsPDF, opts) {
     opts = opts || {};
     var doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
     var W = 210;
     var H = 297;
-    var M = 18;
+    var M = 20;
     var CW = W - 2 * M;
-    var TOP = 20;
-    var BOTTOM = H - 22;
-    var PT = 0.3528;
+    var TOP = 30;
+    var BOTTOM = H - 24;
     var brand = snapshot.brand || {};
     var company = (brand.company || '').trim();
     var domain = snapshot.domain || '';
-    var st = { y: TOP, dry: false, bar: null };
-    var logo = null;
-    var indexSlots = [];
-    var sectionSlots = [];
-    var sectionPages = {};
-    var findingPages = {};
+    var cov = snapshot.coverage || {};
+    var items = (snapshot.lists && snapshot.lists.all) || [];
+    var areas = areaRows(snapshot);
+    var fonts = registerFonts(doc, opts.fonts);
+    var y = TOP;
+    var section = '';
     var pageSection = {};
-    var currentSection = '';
-    var openFinding = null;
-    var indexRight = 140;
+    var sectionPages = {};
+    var sectionSlots = [];
+    var findingPages = {};
+    var indexSlots = [];
+    var logo = null;
 
     if (brand.logoDataUrl) {
       try {
@@ -1138,892 +1212,690 @@
       author: company || '',
       creator: 'sky-health-check'
     });
-    doc.setLineHeightFactor(1.15);
+    doc.setLineHeightFactor(1.45);
 
-    function fill(c) { doc.setFillColor(c[0], c[1], c[2]); }
-    function stroke(c) { doc.setDrawColor(c[0], c[1], c[2]); }
-    function color(c) { doc.setTextColor(c[0], c[1], c[2]); }
-    function font(size, style, family) {
-      doc.setFont(family || 'helvetica', style || 'normal');
+    /* ----- drawing helpers ----- */
+
+    function fillC(c) { var v = hexRgb(c); doc.setFillColor(v[0], v[1], v[2]); }
+    function drawC(c) { var v = hexRgb(c); doc.setDrawColor(v[0], v[1], v[2]); }
+    function inkC(c) { var v = hexRgb(c); doc.setTextColor(v[0], v[1], v[2]); }
+    function font(style, size) {
+      if (style === 'mono') doc.setFont(fonts.mono ? 'JetBrainsMono' : 'courier', 'normal');
+      else if (fonts.inter) doc.setFont('Inter', fonts.has[style] ? style : (style === 'medium' ? 'normal' : 'bold'));
+      else doc.setFont('helvetica', style === 'semibold' || style === 'bold' ? 'bold' : 'normal');
       doc.setFontSize(size);
     }
-    function lineH(size, factor) { return size * PT * (factor || 1.45); }
-    function width(text, size, style, family) {
-      font(size, style, family);
-      return doc.getTextWidth(pdfText(text));
+    function txt(s, x, yy, o) {
+      doc.text(Array.isArray(s) ? s.map(pdfText) : pdfText(s), x, yy, o || {});
     }
-    function wrap(text, size, style, w, family) {
-      font(size, style, family);
-      return doc.splitTextToSize(pdfText(text), w);
+    function tw(s) { return doc.getTextWidth(pdfText(s)); }
+    function wrap(s, w) { return doc.splitTextToSize(pdfText(s), w); }
+    function lh(size, f) { return size * 0.3528 * (f || 1.45); }
+    function clip(s, w) {
+      var t = pdfText(s);
+      if (tw(t) <= w) return t;
+      while (t.length > 4 && tw(t + '...') > w) t = t.slice(0, -1);
+      return t.replace(/\s+$/, '') + '...';
     }
-    function put(text, x, y, o) {
-      if (st.dry) return;
-      doc.text(pdfText(text), x, y, Object.assign({ baseline: 'top' }, o || {}));
+    function pill(x, yy, w, h, c) { fillC(c); doc.roundedRect(x, yy, w, h, h / 2, h / 2, 'F'); }
+    function rule(yy, c, x1, x2) {
+      drawC(c || P.line);
+      doc.setLineWidth(0.25);
+      doc.line(x1 == null ? M : x1, yy, x2 == null ? W - M : x2, yy);
     }
-    function closeBar() {
-      if (!st.bar || st.dry) return;
-      fill(st.bar.color);
-      doc.rect(st.bar.x, st.bar.y0, 1.1, Math.max(0, st.y - st.bar.y0), 'F');
+    function dot(x, yy, c, r) { fillC(c); doc.circle(x, yy, r || 1, 'F'); }
+    function caps(s, x, yy) {
+      font('semibold', 7);
+      inkC(P.faint);
+      txt(String(s).toUpperCase(), x, yy, { charSpace: 0.5 });
+    }
+    // charSpace is not included in jsPDF's right alignment, so measure it here.
+    function capsRight(s, x, yy) {
+      var t = String(s).toUpperCase();
+      font('semibold', 7);
+      caps(t, x - tw(t) - 0.5 * (t.length - 1), yy);
+    }
+    // A label with a coloured dot, right-aligned at x.
+    function toneRight(tone, x, yy, size) {
+      font('semibold', size || 9);
+      inkC(tone.color);
+      txt(tone.label, x, yy, { align: 'right' });
+      dot(x - tw(tone.label) - 2.8, yy - 1.1, tone.dot || tone.color);
+    }
+    function arcPts(cx, cy, r, a0, a1) {
+      var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3));
+      var pts = [];
+      for (var i = 0; i <= n; i++) {
+        var a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
+        pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+      return pts;
+    }
+    // jsPDF has no arc primitive, so a ring segment is a filled polygon.
+    function ring(cx, cy, r, th, a0, a1, c, roundCaps) {
+      if (a1 - a0 <= 0.01) return;
+      fillC(c);
+      var pts = arcPts(cx, cy, r + th / 2, a0, a1).concat(arcPts(cx, cy, r - th / 2, a0, a1).reverse());
+      var d = [];
+      for (var i = 1; i < pts.length; i++) d.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]);
+      doc.lines(d, pts[0][0], pts[0][1], [1, 1], 'F', true);
+      if (roundCaps) {
+        [a0, a1].forEach(function (a) {
+          var t = (a * Math.PI) / 180;
+          doc.circle(cx + r * Math.cos(t), cy + r * Math.sin(t), th / 2, 'F');
+        });
+      }
+    }
+    function drawLogo(x, yy, maxW, maxH) {
+      if (!logo) return false;
+      var h = maxH;
+      var w = h * logo.ratio;
+      if (w > maxW) { w = maxW; h = w / logo.ratio; }
+      try {
+        doc.addImage(logo.data, logo.fmt, x, yy + (maxH - h) / 2, w, h, undefined, 'FAST');
+        return true;
+      } catch (e) { return false; }
     }
 
-    function paintPaper() {
-      if (st.dry) return;
-      fill(C.paper);
-      doc.rect(0, 0, W, H, 'F');
-    }
+    /* ----- pages ----- */
 
     function pageNo() {
       var info = doc.internal.getCurrentPageInfo && doc.internal.getCurrentPageInfo();
       return info ? info.pageNumber : doc.getNumberOfPages();
     }
-
-    function markSection(name) {
-      currentSection = name;
-      if (!st.dry) {
-        pageSection[pageNo()] = name;
-        if (name && !sectionPages[name]) sectionPages[name] = pageNo();
-      }
-    }
-
-    function newPage() {
-      var bar = st.bar;
-      if (bar) { st.y = Math.min(st.y, BOTTOM); closeBar(); }
+    function startSection(name) {
       doc.addPage();
-      paintPaper();
-      st.y = TOP;
-      if (currentSection && !st.dry) pageSection[pageNo()] = currentSection;
-      if (openFinding && !st.dry) {
-        font(8, 'bold', 'courier');
-        color(C.muted);
-        put(openFinding.ref + '  continued', M + 4, st.y);
-        font(9, 'normal');
-        color(C.slate);
-        put(openFinding.title, M + 32, st.y);
-        st.y += 6;
-        if (bar) bar.y0 = st.y;
-      } else if (bar) {
-        bar.y0 = TOP;
-      }
+      section = name;
+      pageSection[pageNo()] = name;
+      if (!sectionPages[name]) sectionPages[name] = pageNo();
+      y = TOP;
     }
-
     function ensure(h) {
-      if (st.dry) return;
-      if (st.y + h > BOTTOM) newPage();
+      if (y + h <= BOTTOM) return;
+      doc.addPage();
+      pageSection[pageNo()] = section;
+      y = TOP;
     }
-
-    function measure(fn) {
-      var saved = { y: st.y, dry: st.dry };
-      st.dry = true;
-      st.y = 0;
-      fn();
-      var h = st.y;
-      st.y = saved.y;
-      st.dry = saved.dry;
-      return h;
-    }
-
-    // Paragraph that can break across pages line by line.
-    function para(text, o) {
-      o = o || {};
-      var size = o.size || 9.5;
-      var x = o.x != null ? o.x : M;
-      var w = o.w || (M + CW - x);
-      var h = lineH(size, o.lh);
-      var ls = wrap(text, size, o.style, w, o.family);
-      var keep = Math.min(ls.length, o.keep || 2);
-      ensure(h * keep);
-      ls.forEach(function (ln) {
-        ensure(h);
-        font(size, o.style, o.family);
-        color(o.color || C.slate);
-        put(ln, x, st.y);
-        st.y += h;
-      });
-      st.y += o.gap != null ? o.gap : 2.2;
-    }
-
-    function label(text, x, o) {
-      o = o || {};
-      font(o.size || 7, 'bold');
-      color(o.color || C.tealDark);
-      put(String(text).toUpperCase(), x, st.y, { charSpace: o.charSpace != null ? o.charSpace : 0.35 });
-      st.y += o.after != null ? o.after : 4.4;
-    }
-
-    // A small solid square used as a severity indicator next to text, instead
-    // of a pill/chip or a bordered card. One recurring mark, no boxes.
-    function dot(sev, x, y, informational) {
-      if (st.dry) return;
-      fill(informational ? C.info : sevColor(sev));
-      doc.rect(x, y, 2.2, 2.2, 'F');
-    }
-
-    // Dotted leader line between two x positions, used on the contents page
-    // so entries read like a typeset table of contents rather than a table.
-    function dotLeader(x1, x2, y) {
-      if (st.dry || x2 - x1 < 3) return;
-      fill(C.faint);
-      var step = 1.6;
-      for (var dx = x1; dx < x2 - 0.6; dx += step) {
-        doc.circle(dx, y, 0.18, 'F');
+    function pageTitle(title, sub) {
+      font('bold', 24);
+      inkC(P.ink);
+      txt(title, M, y + 8);
+      y += 16;
+      if (sub) {
+        font('normal', 10);
+        inkC(P.muted);
+        var ls = wrap(sub, CW);
+        txt(ls, M, y);
+        y += (ls.length - 1) * lh(10) + 11;
+      } else {
+        y += 4;
       }
     }
-
-    // One filled pie slice, drawn as a polygon (centre, then points walked
-    // around the arc). jsPDF has no native arc primitive, so the arc is
-    // approximated with a point every ~4 degrees, which is smooth at print
-    // size.
-    function pieSlice(cx, cy, r, a0, a1, c) {
-      if (st.dry || a1 <= a0) return;
-      fill(c);
-      var steps = Math.max(1, Math.ceil((a1 - a0) / 4));
-      var deltas = [];
-      var px = cx, py = cy;
-      for (var i = 0; i <= steps; i++) {
-        var a = (a0 + (a1 - a0) * (i / steps)) * Math.PI / 180;
-        var nx = cx + r * Math.cos(a);
-        var ny = cy + r * Math.sin(a);
-        deltas.push([nx - px, ny - py]);
-        px = nx; py = ny;
-      }
-      doc.lines(deltas, cx, cy, [1, 1], 'F', true);
-    }
-
-    // A severity breakdown drawn as a donut, with the total in the middle.
-    // This is the cover's one chart, standing in for the old text-heavy
-    // tiles and definitions paragraph.
-    function severityDonut(cx, cy, r, innerR) {
-      var total = SEV_ORDER.reduce(function (n, sev) { return n + (snapshot.counts[sev] || 0); }, 0);
-      if (!st.dry) {
-        if (!total) {
-          fill(C.pass);
-          doc.circle(cx, cy, r, 'F');
-        } else {
-          var a0 = -90;
-          SEV_ORDER.forEach(function (sev) {
-            var n = snapshot.counts[sev] || 0;
-            if (!n) return;
-            var sweep = 360 * n / total;
-            pieSlice(cx, cy, r, a0, a0 + sweep, sevColor(sev));
-            a0 += sweep;
-          });
-        }
-        fill(C.paper);
-        doc.circle(cx, cy, innerR, 'F');
-      }
-      font(16, 'bold', 'times');
-      color(C.ink);
-      var totalTxt = String(total);
-      doc.text(pdfText(totalTxt), cx, cy - 1, { align: 'center', baseline: 'middle' });
-      font(6.6, 'bold');
-      color(C.muted);
-      doc.text(total === 1 ? 'ISSUE' : 'ISSUES', cx, cy + 4.2, { align: 'center', baseline: 'middle', charSpace: 0.3 });
-    }
-
-    function codeBox(lines, x, w) {
-      var size = 7.6;
-      var pad = 3;
-      var h = lineH(size, 1.4);
-      var wrapped = [];
-      lines.forEach(function (ln) {
-        wrap(ln, size, 'normal', w - 2 * pad, 'courier').forEach(function (part) { wrapped.push(part); });
-      });
-      var boxH = wrapped.length * h + 2.4;
-      ensure(Math.min(boxH, BOTTOM - TOP));
-      if (!st.dry) {
-        fill(C.code);
-        doc.rect(x, st.y, w, boxH, 'F');
-        fill(C.faint);
-        doc.rect(x, st.y, 0.6, boxH, 'F');
-      }
-      var y = st.y + 1.6;
-      wrapped.forEach(function (ln) {
-        font(size, 'normal', 'courier');
-        color(C.slate);
-        put(ln, x + pad, y);
-        y += h;
-      });
-      st.y += boxH + 3;
-    }
-
-    function bullets(items, x, o) {
-      o = o || {};
-      var size = o.size || 9.2;
-      items.forEach(function (text, i) {
-        var indent = o.numbered ? 5.2 : 4;
-        var ls = wrap(text, size, 'normal', M + CW - x - indent);
-        var h = lineH(size);
-        ensure(h * Math.min(2, ls.length));
-        if (o.numbered) {
-          font(size, 'bold');
-          color(C.tealDark);
-          put((i + 1) + '.', x, st.y);
-        } else if (!st.dry) {
-          fill(C.ink);
-          doc.circle(x + 1.1, st.y + size * PT * 0.55, 0.45, 'F');
-        }
-        ls.forEach(function (ln) {
-          ensure(h);
-          font(size, 'normal');
-          color(C.slate);
-          put(ln, x + indent, st.y);
-          st.y += h;
-        });
-        st.y += 1.1;
-      });
-      st.y += 1.2;
-    }
-
-    // minAfter keeps the heading on the same page as the start of its content.
-    function sectionTitle(num, title, intro, minAfter) {
-      var draw = function () {
-        if (num) {
-          font(7.5, 'bold');
-          color(C.muted);
-          put(num, M, st.y, { charSpace: 1.2 });
-          st.y += 5.5;
-        }
-        font(17, 'bold', 'times');
-        color(C.ink);
-        put(title, M, st.y);
-        st.y += 7.5;
-        if (!st.dry) {
-          stroke(C.line);
-          doc.setLineWidth(0.3);
-          doc.line(M, st.y, M + CW, st.y);
-        }
-        st.y += 5.5;
-        if (intro) para(intro, { size: 9.5, color: C.muted, gap: 5 });
-      };
-      ensure(measure(draw) + (minAfter || 20));
-      draw();
-    }
-
-    function subTitle(text) {
-      ensure(18);
-      font(12.5, 'bold', 'times');
-      color(C.ink);
-      put(text, M, st.y);
-      st.y += 7.5;
-    }
-
-    function fitLogo(boxW, boxH) {
-      if (!logo) return null;
-      var w = boxW;
-      var h = w / logo.ratio;
-      if (h > boxH) { h = boxH; w = h * logo.ratio; }
-      return { w: w, h: h };
-    }
-
-    function drawLogo(x, y, boxW, boxH) {
-      var size = fitLogo(boxW, boxH);
-      if (!size || st.dry) return size;
-      try {
-        doc.addImage(logo.data, logo.fmt, x, y + (boxH - size.h) / 2, size.w, size.h, undefined, 'FAST');
-      } catch (e) { return null; }
-      return size;
+    function subHead(text) {
+      ensure(22);
+      font('bold', 13);
+      inkC(P.ink);
+      txt(text, M, y + 4.5);
+      y += 11;
     }
 
     /* ----- cover ----- */
 
     function cover() {
-      fill(C.paper);
-      doc.rect(0, 0, W, H, 'F');
-
-      // A single dark band across the top third carries the title. Everything
-      // below sits directly on the paper: no second colour block, no cards.
-      var bandH = 80;
-      fill(C.navy);
-      doc.rect(0, 0, W, bandH, 'F');
-
-      var nameX = M;
-      if (logo) {
-        var fitted = fitLogo(26, 9);
-        fill(C.white);
-        doc.rect(M, 9, fitted.w + 5, 14, 'F');
-        drawLogo(M + 2.5, 11, fitted.w, 9);
-        nameX = M + fitted.w + 10;
+      if (!drawLogo(M, 16, 46, 12) && company) {
+        font('bold', 13);
+        inkC(P.ink);
+        txt(clip(company, 110), M, 25);
       }
-      if (company) {
-        font(6.5, 'bold');
-        color([161, 161, 170]);
-        put('PREPARED BY', nameX, 10, { charSpace: 0.45 });
-        font(10.5, 'bold');
-        color(C.white);
-        put((wrap(company, 10.5, 'bold', 100)[0] || ''), nameX, 16);
-      }
-      font(8, 'normal');
-      color([161, 161, 170]);
-      doc.text(pdfText(formatLongDate(snapshot.startedAt) || ''), W - M, 12, { align: 'right', baseline: 'top' });
+      font('medium', 9);
+      inkC(P.muted);
+      txt(formatLongDate(snapshot.startedAt) || '', W - M, 25, { align: 'right' });
 
-      st.y = 38;
-      font(8, 'bold');
-      color([165, 180, 252]);
-      put('WEBSITE HEALTH ASSESSMENT', M, st.y, { charSpace: 1.2 });
-      st.y += 10;
-      font(27, 'bold', 'times');
-      color(C.white);
-      put('Assessment report', M, st.y);
-      st.y += 13;
-      var dSize = 13;
-      while (dSize > 9 && width(domain, dSize, 'bold', 'courier') > CW) dSize -= 0.4;
-      font(dSize, 'bold', 'courier');
-      color([212, 212, 216]);
-      put(domain, M, st.y);
-
-      fill(C.teal);
-      doc.rect(0, bandH, W, 0.8, 'F');
-
-      /* ----- result, as a short line above the chart ----- */
-      st.y = bandH + 13;
-      var head = snapshot.headline;
-      font(7.5, 'bold');
-      color(C.muted);
-      put('RESULT', M, st.y, { charSpace: 0.4 });
-      st.y += 6;
-      if (!st.dry) { fill(head.severity ? sevColor(head.severity) : C.pass); doc.rect(M, st.y + 1.6, 2.2, 2.2, 'F'); }
-      font(13.5, 'bold', 'times');
-      color(C.ink);
-      put(head.text, M + 5, st.y);
-      st.y += 13;
-
-      /* ----- the one chart: a severity donut with a legend beside it ----- */
-      var chartTop = st.y;
-      var r = 20, innerR = 12;
-      var cx = M + r + 1, cy = chartTop + r + 6;
-      severityDonut(cx, cy, r, innerR);
-      var legendX = M + 2 * r + 16;
-      var rowH2 = 13.5;
-      SEV_ORDER.forEach(function (sev, i) {
-        var ly = chartTop + i * rowH2;
-        dot(sev, legendX, ly + 1.3, false);
-        font(10, 'bold');
-        color(C.ink);
-        put(String(snapshot.counts[sev] || 0), legendX + 5, ly - 1.3);
-        font(7, 'bold');
-        color(C.muted);
-        put(severityLabel(sev).toUpperCase() + '  -  ' + SEV_HINTS[sev], legendX + 5, ly + 4.2, { charSpace: 0.25 });
+      [62, 44, 80, 36, 70, 28, 88, 52, 40, 66].forEach(function (len, i) {
+        pill(W - M - len, 62 + i * 9, len, 4.2, i === 6 ? P.accent : i === 2 ? P.accentMid : P.accentSoft);
       });
-      st.y = chartTop + Math.max(2 * r + 12, 4 * rowH2) + 4;
 
-      /* ----- facts, as a compact single-row strip ----- */
-      var cov = snapshot.coverage;
-      var facts = [
+      fillC(P.accent);
+      doc.rect(M, 170, 14, 1.6, 'F');
+      font('semibold', 8.5);
+      inkC(P.accent);
+      txt('WEBSITE SECURITY ASSESSMENT', M, 182, { charSpace: 0.9 });
+      var ds = 44;
+      font('bold', ds);
+      while (ds > 26 && tw(domain) > CW) { ds -= 1; font('bold', ds); }
+      // Long hostnames break after a dot or hyphen, never inside a label.
+      function breakHost() {
+        var lines = [''];
+        (domain.match(/[^.\-]+[.\-]?/g) || [domain]).forEach(function (part) {
+          var cur = lines[lines.length - 1];
+          if (cur && tw(cur + part) > CW) lines.push(part);
+          else lines[lines.length - 1] = cur + part;
+        });
+        return lines;
+      }
+      var dl = breakHost();
+      while (dl.length > 2 && ds > 18) { ds -= 2; font('bold', ds); dl = breakHost(); }
+      dl = dl.slice(0, 3).map(function (l) { return clip(l, CW); });
+      var dy = 182 + ds * 0.42;
+      inkC(P.ink);
+      txt(dl, M, dy, { lineHeightFactor: 1.15 });
+      dy += (dl.length - 1) * lh(ds, 1.15);
+      font('normal', 15);
+      inkC(P.muted);
+      txt('Security and health report', M, dy + 11);
+
+      rule(250, P.line);
+      var meta = [
+        company ? ['Prepared by', company] : ['Profile', snapshot.profileLabel || '-'],
         ['Date', formatLongDate(snapshot.startedAt) || '-'],
-        ['Profile', snapshot.profileLabel],
-        ['Checks', cov.completed + ' of ' + cov.requested],
-        ['Duration', formatDuration(snapshot.durationMs)],
-        ['Report ID', snapshot.investigationId || '-']
+        ['Report', snapshot.investigationId || '-']
       ];
-      stroke(C.line);
-      doc.setLineWidth(0.3);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 7;
-      var fw = CW / facts.length;
-      facts.forEach(function (cell, i) {
-        var cx2 = M + i * fw;
-        var fam = cell[0] === 'Report ID' ? 'courier' : 'helvetica';
-        font(6.6, 'bold');
-        color(C.muted);
-        put(cell[0].toUpperCase(), cx2, st.y, { charSpace: 0.3 });
-        var vSize = 9;
-        while (vSize > 6 && width(cell[1], vSize, 'bold', fam) > fw - 3) vSize -= 0.4;
-        font(vSize, 'bold', fam);
-        color(C.ink);
-        put(cell[1], cx2, st.y + 5);
+      meta.forEach(function (cell, i) {
+        var x = M + i * (CW / 3);
+        caps(cell[0], x, 259);
+        var size = 9.5;
+        var cw = CW / 3 - 4;
+        font('medium', size);
+        inkC(P.ink);
+        if (i === 0 && tw(cell[1]) > cw) {
+          txt(wrap(cell[1], cw).slice(0, 2).map(function (l) { return clip(l, cw); }), x, 265.5, { lineHeightFactor: 1.3 });
+          return;
+        }
+        while (size > 8 && tw(cell[1]) > cw) { size -= 0.5; font('medium', size); }
+        txt(clip(cell[1], cw), x, 265.5);
       });
-      st.y += 13;
-      stroke(C.line);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 9;
-
-      /* ----- how to read this report, as one compact row of three ----- */
-      var guide = [
-        ['Contents', 'next page, with page numbers'],
-        ['Findings', 'Found, Change, Example, Confirm'],
-        ['Check results', 'every check and what it returned']
-      ];
-      var gw = CW / guide.length;
-      guide.forEach(function (g, i) {
-        var gx = M + i * gw;
-        font(9, 'bold');
-        color(C.ink);
-        put(g[0], gx, st.y);
-        font(7.6, 'normal');
-        color(C.muted);
-        wrap(g[1], 7.6, 'normal', gw - 4).slice(0, 2).forEach(function (ln, j) { put(ln, gx, st.y + 5 + j * 3.6); });
-      });
-      st.y += 17;
-
-      /* ----- footer: a rule and small text, not a colour block ----- */
-      var foot = Math.max(st.y + 4, 262);
-      stroke(C.line);
-      doc.setLineWidth(0.3);
-      doc.line(M, foot, M + CW, foot);
-      font(7.2, 'normal');
-      color(C.muted);
-      wrap(snapshot.disclaimer, 7.2, 'normal', CW).slice(0, 2).forEach(function (ln, i) {
-        put(ln, M, foot + 4 + i * 3.6);
-      });
+      fillC(P.accent);
+      doc.rect(0, H - 6, W, 6, 'F');
     }
 
-    // One row per check area: how many checks ran, and a tiny stacked bar
-    // of pass versus each severity found there. Used on the contents page
-    // as a brief, visual stand-in for reading the full check-results table.
-    function areaSummaries() {
-      var map = {}, order = [];
-      (snapshot.posture || []).forEach(function (row) {
-        if (!map[row.area]) { map[row.area] = { area: row.area, total: 0, pass: 0, sev: {} }; order.push(row.area); }
-        var a = map[row.area];
-        a.total++;
-        var counted = row.status && row.status !== 'pass' && row.status !== 'info' &&
-          row.status !== 'review' && row.status !== 'not_checked' && row.severity;
-        if (counted) a.sev[row.severity] = (a.sev[row.severity] || 0) + 1;
-        else a.pass++;
-      });
-      return order.map(function (k) { return map[k]; });
-    }
+    /* ----- summary ----- */
 
-    function contentsPage() {
-      markSection('Contents');
-      sectionTitle('', 'Contents', 'Dots lead to the page a finding starts on. Every finding uses the same four fields.', 12);
-      var keys = [
-        ['Found', 'What the check returned.'],
-        ['Change', 'What to do, in order.'],
-        ['Example', 'A configuration you can copy.'],
-        ['Confirm', 'The command that shows the fix worked.']
-      ];
-      var kw = (CW - 6) / 2;
-      keys.forEach(function (k, i) {
-        var cx = M + (i % 2) * (kw + 6);
-        var cy = st.y + Math.floor(i / 2) * 8;
-        font(8, 'bold');
-        color(C.tealDark);
-        put(k[0].toUpperCase(), cx, cy, { charSpace: 0.3 });
-        font(8, 'normal');
-        color(C.slate);
-        put(k[1], cx + 22, cy);
-      });
-      st.y += 20;
+    function summary() {
+      startSection('Summary');
+      var when = formatLongDate(snapshot.startedAt);
+      var time = formatTimeUtc(snapshot.startedAt);
+      var gaps = [];
+      if (cov.failed) gaps.push(cov.failed + ' could not run');
+      if (cov.skipped) gaps.push(cov.skipped + ' skipped');
+      pageTitle('Summary', 'Passive external check' + (when ? ' on ' + when + (time ? ', ' + time : '') : '') + '. ' +
+        cov.completed + ' of ' + cov.requested + ' checks completed' + (gaps.length ? ' (' + gaps.join(', ') + ')' : '') + '.');
 
-      var areas = areaSummaries();
+      var py = y;
+      var ph = 64;
+      fillC(P.panel);
+      doc.roundedRect(M, py, CW, ph, 4, 4, 'F');
+
+      var passed = 0;
+      var evaluated = 0;
+      areas.forEach(function (a) { passed += a.pass; evaluated += a.evaluated; });
+      var pct = evaluated ? Math.round((100 * passed) / evaluated) : (cov.requested ? Math.round((100 * cov.completed) / cov.requested) : 0);
+      var ringLabel = evaluated ? 'checks passed' : 'checks completed';
+      var cx = M + 34;
+      var cy = py + ph / 2;
+      ring(cx, cy, 20, 6.5, 0, 360, P.ringTrack, false);
+      if (pct > 0) ring(cx, cy, 20, 6.5, -90, -90 + 3.6 * pct, P.accent, pct < 100);
+      font('bold', 22);
+      inkC(P.ink);
+      txt(pct + '%', cx, cy + 2, { align: 'center' });
+      font('medium', 7.5);
+      inkC(P.muted);
+      txt(ringLabel, cx, cy + 8, { align: 'center' });
+
+      var bx = M + 80;
+      var notes = items.filter(function (i) { return i.informational; }).length;
+      var real = items.length - notes;
+      font('semibold', 10.5);
+      inkC(P.ink);
+      txt('Findings by severity', bx, py + 13);
+      font('normal', 8.5);
+      inkC(P.muted);
+      txt(real ? real + (real === 1 ? ' finding' : ' findings') + ' in total' + (notes ? ', plus ' + notes + (notes === 1 ? ' note' : ' notes') : '')
+        : 'No findings in completed checks' + (notes ? ', ' + notes + (notes === 1 ? ' note' : ' notes') : ''), bx, py + 18.5);
+      var max = Math.max.apply(null, [1].concat(SEV_ORDER.map(function (s) { return snapshot.counts[s] || 0; })));
+      SEV_ORDER.forEach(function (s, i) {
+        var ry = py + 28 + i * 8.5;
+        var n = snapshot.counts[s] || 0;
+        font('medium', 9);
+        inkC(P.body);
+        txt(severityLabel(s), bx, ry + 2.6);
+        pill(bx + 20, ry, 52, 3.4, P.track);
+        if (n) pill(bx + 20, ry, Math.max(3.4, (52 * n) / max), 3.4, P[s]);
+        font('semibold', 10);
+        inkC(n ? P.ink : P.faint);
+        txt(String(n), W - M - 6, ry + 2.9, { align: 'right' });
+      });
+      y = py + ph + 14;
+
       if (areas.length) {
-        subTitle('By category');
-        font(7, 'bold');
-        color(C.muted);
-        put('AREA', M, st.y, { charSpace: 0.3 });
-        put('CHECKS', M + 56, st.y, { charSpace: 0.3 });
-        put('RESULT', M + CW - 2, st.y, { align: 'right', charSpace: 0.3 });
-        st.y += 4.5;
-        stroke(C.line);
-        doc.setLineWidth(0.3);
-        doc.line(M, st.y, M + CW, st.y);
-        st.y += 5.5;
-        var barX = M + 56, barW = 42, barH2 = 3;
+        var rowH = areas.length > 6 ? 14 : 16;
+        font('bold', 15);
+        inkC(P.ink);
+        txt('By category', M, y + 4);
+        font('normal', 9);
+        inkC(P.muted);
+        txt('What each area covers, and what the check found there.', M, y + 10.5);
+        y += 21;
+        caps('Category', M, y);
+        caps('Checks passed', M + 98, y);
+        capsRight('Result', W - M, y);
+        y += 3;
+        rule(y, P.line);
         areas.forEach(function (a) {
-          ensure(8);
-          font(9, 'bold');
-          color(C.ink);
-          put(a.area, M, st.y);
-          font(8.4, 'normal');
-          color(C.muted);
-          put(String(a.total), M + 56, st.y);
-          var bx = barX + 9;
-          if (!st.dry) {
-            fill(C.soft);
-            doc.rect(bx, st.y + 0.5, barW, barH2, 'F');
-            var seg = bx;
-            SEV_ORDER.forEach(function (sev) {
-              var n = a.sev[sev] || 0;
-              if (!n) return;
-              var segW = (barW * n) / a.total;
-              fill(sevColor(sev));
-              doc.rect(seg, st.y + 0.5, segW, barH2, 'F');
-              seg += segW;
-            });
+          var ty = y + rowH / 2;
+          font('semibold', 10.5);
+          inkC(P.ink);
+          txt(a.area, M, ty - 0.6);
+          font('normal', 8.5);
+          inkC(P.muted);
+          txt(AREA_DESC[a.area] || '', M, ty + 4.2);
+          font('medium', 9.5);
+          inkC(a.evaluated ? P.ink : P.faint);
+          txt(a.evaluated ? a.pass + ' / ' + a.evaluated : '-', M + 98, ty + 1.4);
+          pill(M + 112, ty - 0.8, 26, 2.6, P.track);
+          if (a.evaluated && a.pass) pill(M + 112, ty - 0.8, Math.max(2.6, (26 * a.pass) / a.evaluated), 2.6, a.pass === a.evaluated ? P.pass : P.accent);
+          var tone = areaTone(a);
+          toneRight(tone, W - M, tone.sub ? ty - 0.6 : ty + 1.4, 9.5);
+          if (tone.sub) {
+            font('normal', 7.8);
+            inkC(P.muted);
+            txt(tone.sub, W - M, ty + 4.2, { align: 'right' });
           }
-          var worst = SEV_ORDER.filter(function (s) { return a.sev[s]; })[0];
-          font(8.4, 'bold');
-          color(worst ? sevColor(worst) : C.pass);
-          var note = worst ? (a.sev[worst] + ' ' + severityLabel(worst) + (SEV_ORDER.filter(function (s) { return a.sev[s]; }).length > 1 ? ', +more' : '')) : 'Clear';
-          put(note, M + CW - 2, st.y, { align: 'right' });
-          st.y += 8.4;
+          y += rowH;
+          rule(y, P.hair);
         });
-        st.y += 4;
-        stroke(C.line);
-        doc.line(M, st.y, M + CW, st.y);
-        st.y += 9;
+      } else if (!items.length) {
+        dot(M + 1.4, y + 2.6, P.pass, 1.4);
+        font('semibold', 11);
+        inkC(P.ink);
+        txt('No issues found', M + 5, y + 3.8);
+        font('normal', 9);
+        inkC(P.muted);
+        txt(wrap('Every completed check returned without a finding. A passive check cannot prove a site is secure; see the limitations at the end of this report.', CW - 5), M + 5, y + 9.5, { lineHeightFactor: 1.4 });
+        y += 18;
       }
 
-      subTitle('Findings');
-      indexRight = M + CW - 2;
-      var sevColX = M + CW - 26;
-      font(7, 'bold');
-      color(C.muted);
-      put('FINDING', M + 14, st.y, { charSpace: 0.3 });
-      put('SEVERITY', sevColX - 20, st.y, { charSpace: 0.3 });
-      put('PAGE', M + CW - 2, st.y, { align: 'right', charSpace: 0.3 });
-      st.y += 4.5;
-      stroke(C.line);
-      doc.setLineWidth(0.3);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 6;
-      var listed = (snapshot.lists && snapshot.lists.all) || [];
-      if (!listed.length) {
-        para('No issues found in completed checks.', { size: 10, color: C.slate });
-      }
-      listed.forEach(function (item) {
-        ensure(8);
-        indexSlots.push({ y: st.y + 1.4, ref: item.ref, page: pageNo() });
-        font(8, 'normal', 'courier');
-        color(C.faint);
-        put(item.ref, M, st.y + 1.4);
-        font(9.3, 'normal');
-        color(C.ink);
-        var name = titleFor(item);
-        while (width(name, 9.3) > sevColX - 26 - (M + 14) && name.length > 8) name = name.slice(0, -2);
-        if (name !== titleFor(item)) name += '...';
-        put(name, M + 14, st.y + 1.4);
-        var nameEnd = M + 14 + width(name, 9.3);
-        font(8.3, 'bold');
-        color(item.informational ? C.muted : sevColor(item.severity));
-        var sevTxt = item.informational ? 'Note' : severityLabel(item.severity);
-        put(sevTxt, sevColX - 20, st.y + 1.4);
-        dotLeader(nameEnd + 2, sevColX - 22, st.y + 3.2);
-        st.y += 7.6;
-      });
-      st.y += 4;
-      stroke(C.line);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 9;
-
-      subTitle('Also in this report');
-      ['Check results', 'Checks run'].forEach(function (name) {
-        ensure(8);
-        sectionSlots.push({ y: st.y + 1.4, name: name, page: pageNo() });
-        font(9.3, 'normal');
-        color(C.ink);
-        put(name, M, st.y + 1.4);
-        dotLeader(M + width(name, 9.3) + 2, M + CW - 10, st.y + 3.2);
-        st.y += 7.6;
+      var parts = [];
+      if (items.length) parts.push('Findings');
+      if (areas.length) parts.push('All checks');
+      parts.push('About this report');
+      var ny = y + 11;
+      caps('In this report', M, ny);
+      ny += 6.5;
+      var colW = CW / 3;
+      parts.forEach(function (name, i) {
+        var x = M + i * colW;
+        font('semibold', 9.5);
+        inkC(P.ink);
+        txt(name, x, ny);
+        sectionSlots.push({ page: pageNo(), x: x + tw(name) + 2.5, y: ny, name: name });
       });
     }
 
-    /* ----- posture table ----- */
+    /* ----- findings ----- */
 
-    function postureTable() {
-      if (!snapshot.posture.length) return;
-      newPage();
-      markSection('Check results');
-      st.y += 4;
-      sectionTitle('', 'Check results', 'A pass is a check that returned nothing the rules flag.', 24);
-      var cols = [24, 38, CW - 24 - 38 - 29, 29];
-      var size = 8.4;
-      var h = lineH(size, 1.35);
-
-      function header() {
-        font(7, 'bold');
-        color(C.muted);
-        var hx = M;
-        ['AREA', 'CHECK', 'RESULT', 'STATUS'].forEach(function (t, i) {
-          put(t, hx + (i ? 2.5 : 0), st.y, { charSpace: 0.3 });
-          hx += cols[i];
-        });
-        st.y += 4.5;
-        stroke(C.line);
-        doc.setLineWidth(0.3);
-        doc.line(M, st.y, M + CW, st.y);
-        st.y += 3.5;
-      }
-
-      ensure(20);
-      header();
-      var lastArea = null;
-      snapshot.posture.forEach(function (row, idx) {
-        var resLines = wrap(row.result, size, 'normal', cols[2] - 5);
-        var checkLines = wrap(row.check, size, 'bold', cols[1] - 5);
-        var rowH = Math.max(resLines.length, checkLines.length) * h + 4.4;
-        if (st.y + rowH > BOTTOM) {
-          newPage();
-          header();
-          lastArea = null;
-        }
-        if (row.area !== lastArea) {
-          stroke(C.line);
-          doc.setLineWidth(0.25);
-          doc.line(M, st.y, M + CW, st.y);
-          font(size, 'bold');
-          color(C.navy);
-          put(row.area, M + 2.5, st.y + 2.2);
-        }
-        lastArea = row.area;
-        font(size, 'bold');
-        color(C.ink);
-        checkLines.forEach(function (ln, i) { put(ln, M + cols[0] + 2.5, st.y + 2.2 + i * h); });
-        font(size, 'normal');
-        color(C.slate);
-        resLines.forEach(function (ln, i) { put(ln, M + cols[0] + cols[1] + 2.5, st.y + 2.2 + i * h); });
-
-        var sc = row.status === 'pass' ? C.muted : (row.status === 'info' || row.status === 'review') ? C.slate : row.status === 'not_checked' ? C.faint : sevColor(row.severity);
-        font(size, row.status === 'pass' ? 'normal' : 'bold');
-        color(sc);
-        put(postureStatusLabel(row), M + cols[0] + cols[1] + cols[2], st.y + 2.2);
-        st.y += rowH;
+    function findings() {
+      if (!items.length) return;
+      startSection('Findings');
+      pageTitle('Findings', 'Most severe first. Each finding shows what we found, how to fix it, and how to check the fix.');
+      caps('No.', M, y);
+      caps('Finding', M + 16, y);
+      caps('Category', M + 106, y);
+      caps('Severity', M + 136, y);
+      capsRight('Page', W - M, y);
+      y += 3;
+      rule(y, P.line);
+      items.forEach(function (item) {
+        ensure(9);
+        var ry = y + 6;
+        font('medium', 8.5);
+        inkC(P.faint);
+        txt(item.ref, M, ry);
+        font('medium', 9.5);
+        inkC(P.ink);
+        txt(clip(titleFor(item), 86), M + 16, ry);
+        font('normal', 8.5);
+        inkC(P.muted);
+        txt(clip((MODULES[item.module] || {}).area || areaFor(item), 28), M + 106, ry);
+        var tone = itemTone(item);
+        dot(M + 137, ry - 1.1, tone.color);
+        font('semibold', 8.5);
+        inkC(tone.color);
+        txt(tone.label, M + 140, ry);
+        indexSlots.push({ page: pageNo(), y: ry, ref: item.ref });
+        y += 9;
+        rule(y, P.hair);
       });
-      stroke(C.line);
-      doc.setLineWidth(0.25);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 6;
+      y += 12;
+      items.forEach(function (item) {
+        var h = findingCard(item, 0);
+        ensure(h);
+        findingPages[item.ref] = pageNo();
+        findingCard(item, h);
+        y += h + 6;
+      });
     }
 
-    /* ----- detailed findings ----- */
-
-    function findingBlock(item) {
-      var labelX = M + 3;
-      var x = M + 26;
-      var w = CW - 28;
-      var sevWord = item.informational ? 'Note' : severityLabel(item.severity);
-      if (confidenceOf(item) === 'partial') sevWord += ', partial';
-
-      function field(title, fn) {
-        ensure(8);
-        var y0 = st.y;
-        font(7, 'bold');
-        color(C.teal);
-        put(title.toUpperCase(), labelX, y0, { charSpace: 0.3 });
-        fn();
-        if (st.y < y0 + 5) st.y = y0 + 5;
-        st.y += 1.5;
+    // Called with bg = 0 to measure, then with the measured height to draw.
+    function findingCard(item, bg) {
+      var draw = bg > 0;
+      var x0 = M + 7;
+      var iw = CW - 14;
+      var top = y;
+      var tone = itemTone(item);
+      if (draw) {
+        fillC(P.panel);
+        doc.roundedRect(M, top, CW, bg, 4, 4, 'F');
       }
-
-      ensure(30);
-      openFinding = { ref: item.ref, title: titleFor(item) };
-      if (!st.dry) findingPages[item.ref] = pageNo();
-
-      // Plain typeset header: ref, title and severity as text and a small
-      // colour mark, not a bordered card.
-      var y0 = st.y;
-      font(8, 'bold', 'courier');
-      color(C.faint);
-      put(item.ref, M, y0 + 0.4);
-      var sevSize = 8.3;
-      font(sevSize, 'bold');
-      var sevW = width(sevWord.toUpperCase(), sevSize, 'bold');
-      var titleW = CW - 16 - sevW - 8;
-      font(12.5, 'bold', 'times');
-      color(C.ink);
-      put(wrap(titleFor(item), 12.5, 'bold', titleW, 'times')[0] || '', M + 15, y0 - 1.1);
-      if (!st.dry) {
-        fill(item.informational ? C.info : sevColor(item.severity));
-        doc.rect(M + CW - 3 - sevW - 3.6, y0 + 1.5, 2.2, 2.2, 'F');
+      font('semibold', 9);
+      var sevW = tw(tone.label) + 5;
+      font('semibold', 12.5);
+      var tl = wrap(titleFor(item), iw - 13 - sevW - 6).slice(0, 2);
+      var hy = top + 9.5;
+      if (draw) {
+        font('medium', 8.5);
+        inkC(P.faint);
+        txt(item.ref, x0, hy);
+        font('semibold', 12.5);
+        inkC(P.ink);
+        txt(tl, x0 + 13, hy, { lineHeightFactor: 1.25 });
+        toneRight(tone, W - M - 7, hy, 9);
       }
-      font(sevSize, 'bold');
-      color(item.informational ? C.info : sevColor(item.severity));
-      put(sevWord.toUpperCase(), M + CW - 3, y0, { align: 'right', charSpace: 0.3 });
-      var area = areaFor(item);
-      if (area) {
-        font(7.3, 'normal');
-        color(C.muted);
-        put(area, M + CW - 3, y0 + 6.4, { align: 'right' });
+      var yy = hy + (tl.length - 1) * lh(12.5, 1.25) + 5.4;
+      if (draw) {
+        font('normal', 8.5);
+        inkC(P.muted);
+        txt(areaFor(item) || (MODULES[item.module] || {}).area || '', x0 + 13, yy);
       }
-      st.y = y0 + 13;
-      stroke(C.line);
-      doc.setLineWidth(0.3);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 5.5;
+      yy += 9;
 
-      var lines = returnedLines(item);
-      if (lines.length) field('Found', function () { bullets(lines, x, { size: 9 }); });
-
-      var rem = remediationFor(item).filter(function (r) { return (r.steps && r.steps.length) || r.text; });
-      if (rem.length) {
-        field('Change', function () {
-          rem.forEach(function (r) {
-            if (r.heading) {
-              ensure(8);
-              font(9.5, 'bold');
-              color(C.navy);
-              put(r.heading, x, st.y);
-              st.y += 4.6;
-            }
-            if (r.steps.length) bullets(r.steps, x, { numbered: true, size: 9 });
-            else para(r.text, { x: x, w: w, size: 9, gap: 1.4 });
-          });
-        });
-      }
+      var wL = 74;
+      var xR = x0 + wL + 8;
+      var wR = iw - wL - 8;
+      var found = returnedLines(item);
+      var rem = remediationFor(item).filter(function (r) { return r.text || (r.steps && r.steps.length); });
+      var hL = column('What we found', x0, wL, yy, draw, function (cy) { return listBlock(found, x0, wL, cy, draw); });
+      var hR = column('How to fix', xR, wR, yy, draw, function (cy) { return fixBlock(rem, item, xR, wR, cy, draw); });
+      yy += Math.max(hL, hR);
 
       var ex = exampleFor(item);
-      if (ex.length) field('Example', function () { codeBox(ex, x, w); });
+      var cmds = verifyFor(item, domain).commands.map(function (c) { return '$ ' + c; });
+      var half = (iw - 6) / 2;
+      if (ex.length && cmds.length && codeRows(ex, half).length <= 3 && codeRows(cmds, half).length <= 3) {
+        // Short example and check side by side, padded to the same height.
+        yy += 6;
+        var rowsN = Math.max(codeRows(ex, half).length, codeRows(cmds, half).length);
+        codeBlock('Example', ex, x0, half, yy, draw, rowsN);
+        yy += codeBlock('Check the fix', cmds, x0 + half + 6, half, yy, draw, rowsN);
+      } else {
+        if (ex.length) { yy += 6; yy += codeBlock('Example', ex, x0, iw, yy, draw); }
+        if (cmds.length) { yy += 6; yy += codeBlock('Check the fix', cmds, x0, iw, yy, draw); }
+      }
+      return yy - top + 7;
+    }
 
-      var v = verifyFor(item, domain);
-      field('Confirm', function () {
-        if (v.commands.length) codeBox(v.commands, x, w);
-        para(v.expect, { x: x, w: w, size: 9, gap: 1 });
-      });
-
-      var refs = referencesFor(item);
-      if (refs.length) {
-        refs.forEach(function (r) {
-          ensure(4.2);
-          font(7.5, 'normal');
-          color(C.tealDark);
-          if (!st.dry) doc.textWithLink(pdfText(r), x, st.y + 2.6, { url: r });
-          st.y += 4;
+    function codeRows(lines, w) {
+      font('mono', 7.8);
+      var rows = [];
+      lines.forEach(function (s) {
+        String(s).split('\n').forEach(function (part) {
+          wrap(part, w - 7).forEach(function (l) { rows.push(l); });
         });
-        st.y += 1;
-      }
-
-      closeBar();
-      st.bar = null;
-      openFinding = null;
-      st.y += 7;
-    }
-
-    function detailedFindings() {
-      newPage();
-      markSection('Findings');
-      sectionTitle('', 'Findings', 'Numbers match the contents list.', 18);
-      if (!snapshot.lists.all.length) {
-        para('No issues found in completed checks.', { size: 10, color: C.slate });
-        return;
-      }
-      snapshot.lists.all.forEach(findingBlock);
-    }
-
-    /* ----- scope and method ----- */
-
-    function scopeAndMethod() {
-      newPage();
-      markSection('Checks run');
-      sectionTitle('', 'Checks run');
-      var cov = snapshot.coverage;
-      var cols = [44, CW - 44 - 26, 26];
-      var size = 8.4;
-      var h = lineH(size, 1.35);
-      font(7, 'bold');
-      color(C.muted);
-      put('CHECK', M, st.y, { charSpace: 0.3 });
-      put('WHAT IT COVERS', M + cols[0], st.y, { charSpace: 0.3 });
-      put('STATUS', M + cols[0] + cols[1], st.y, { charSpace: 0.3 });
-      st.y += 4.5;
-      stroke(C.line);
-      doc.setLineWidth(0.3);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 4;
-      cov.requestedIds.forEach(function (id, idx) {
-        var m = MODULES[id] || { label: humanizeId(id), covers: '' };
-        var ls = wrap(m.covers, size, 'normal', cols[1] - 5);
-        var rowH = Math.max(1, ls.length) * h + 3.4;
-        ensure(rowH);
-        font(size, 'bold');
-        color(C.ink);
-        put(m.label, M, st.y + 1.4);
-        font(size, 'normal');
-        color(C.slate);
-        ls.forEach(function (ln, i) { put(ln, M + cols[0], st.y + 1.4 + i * h); });
-        var status = cov.okIds.indexOf(id) !== -1 ? ['Completed', C.muted] : cov.failIds.indexOf(id) !== -1 ? ['Failed', C.critical] : ['Skipped', C.faint];
-        font(size, 'normal');
-        color(status[1]);
-        put(status[0], M + cols[0] + cols[1], st.y + 1.4);
-        st.y += rowH;
       });
-      stroke(C.line);
-      doc.setLineWidth(0.25);
-      doc.line(M, st.y, M + CW, st.y);
-      st.y += 8;
-
-      // Limitations, disclaimer and report details stay together on one page.
-      var closing = function () {
-        subTitle('Limitations');
-        bullets(LIMITATIONS, M, { size: 9 });
-        st.y += 3;
-        reportDetails();
-      };
-      ensure(measure(closing));
-      closing();
+      return rows;
     }
 
-    function reportDetails() {
-      var rows = [
+    function column(label, x, w, y0, draw, body) {
+      if (draw) caps(label, x, y0);
+      return 5.5 + body(y0 + 5.5);
+    }
+
+    function listBlock(list, x, w, y0, draw) {
+      var size = 9;
+      var step = lh(size, 1.4);
+      var yy = y0;
+      font('normal', size);
+      if (list.length <= 1) {
+        var ls = wrap(list[0] || '', w);
+        if (draw) { inkC(P.body); txt(ls, x, yy, { lineHeightFactor: 1.4 }); }
+        return (ls.length - 1) * step + 1.5;
+      }
+      list.forEach(function (line) {
+        font('normal', size);
+        var ls2 = wrap(line, w - 4);
+        if (draw) {
+          dot(x + 1, yy - 1.1, P.faint);
+          font('normal', size);
+          inkC(P.body);
+          txt(ls2, x + 4, yy, { lineHeightFactor: 1.4 });
+        }
+        yy += ls2.length * step + 1.2;
+      });
+      return yy - y0 - step - 1.2 + 1.5;
+    }
+
+    function fixBlock(rem, item, x, w, y0, draw) {
+      var size = 9;
+      var step = lh(size, 1.4);
+      var yy = y0;
+      if (!rem.length) return listBlock([nextStepFor(item) || 'Re-run the check after any change to confirm the result.'], x, w, y0, draw);
+      if (rem.length === 1) {
+        var r = rem[0];
+        if (r.text) return listBlock([r.text], x, w, y0, draw);
+        return listBlock(r.steps.slice(0, 3), x, w, y0, draw);
+      }
+      rem.forEach(function (r, i) {
+        font('semibold', size);
+        if (draw) { inkC(P.ink); txt(clip(r.heading, w), x, yy); }
+        yy += step;
+        font('normal', size);
+        var ls = wrap(r.text || r.steps[0] || '', w);
+        if (draw) { inkC(P.body); txt(ls, x, yy, { lineHeightFactor: 1.4 }); }
+        yy += ls.length * step + (i < rem.length - 1 ? 2.2 : 0);
+      });
+      return yy - y0 - step + 1.5;
+    }
+
+    // Returns the height used: label, then a white box sized to its rows.
+    function codeBlock(label, lines, x, w, y0, draw, minRows) {
+      var size = 7.8;
+      var step = lh(size, 1.5);
+      var rows = codeRows(lines, w);
+      var n = Math.max(rows.length, minRows || 0);
+      var pad = 2.8;
+      var cap = size * 0.3528 * 0.72;
+      var boxY = y0 + 3;
+      var boxH = pad + cap + (n - 1) * step + 0.8 + pad;
+      if (draw) {
+        caps(label, x, y0);
+        fillC(P.white);
+        doc.roundedRect(x, boxY, w, boxH, 2.2, 2.2, 'F');
+        font('mono', size);
+        inkC(P.code);
+        txt(rows, x + 3.5, boxY + pad + cap, { lineHeightFactor: 1.5 });
+      }
+      return 3 + boxH;
+    }
+
+    /* ----- all checks ----- */
+
+    function allChecks() {
+      if (!areas.length) return;
+      startSection('All checks');
+      pageTitle('All checks', 'Every check that ran, what it returned, and the result.');
+      var w1 = 44;
+      var x2 = M + 48;
+      var w2 = 92;
+      caps('Check', M, y);
+      caps('Result', x2, y);
+      capsRight('Status', W - M, y);
+      y += 3;
+      rule(y, P.line);
+      y += 4;
+      areas.forEach(function (a) {
+        ensure(22);
+        fillC(P.panel);
+        doc.roundedRect(M, y, CW, 8.5, 2, 2, 'F');
+        font('semibold', 9.5);
+        inkC(P.ink);
+        txt(a.area, M + 3.5, y + 5.6);
+        font('normal', 8);
+        inkC(P.muted);
+        txt(a.evaluated ? a.pass + ' of ' + a.evaluated + ' passed' : 'Not checked', W - M - 3.5, y + 5.6, { align: 'right' });
+        y += 9.5;
+        a.rows.forEach(function (row) {
+          font('medium', 9);
+          var cl = wrap(row.check, w1);
+          font('normal', 8.6);
+          var rl = wrap(row.result, w2);
+          var rh = Math.max(cl.length * lh(9, 1.4), rl.length * lh(8.6, 1.4)) + 4.6;
+          ensure(rh);
+          var by = y + 5.2;
+          font('medium', 9);
+          inkC(P.ink);
+          txt(cl, M, by, { lineHeightFactor: 1.4 });
+          font('normal', 8.6);
+          inkC(P.body);
+          txt(rl, x2, by, { lineHeightFactor: 1.4 });
+          toneRight(rowTone(row), W - M, by, 8.6);
+          y += rh;
+          rule(y, P.hair);
+        });
+        y += 6;
+      });
+    }
+
+    /* ----- about ----- */
+
+    function about() {
+      startSection('About this report');
+      pageTitle('About this report', 'What was checked, how to read the severity levels, and what a passive check cannot tell you.');
+
+      subHead('Checks run');
+      caps('Check', M, y);
+      caps('What it covers', M + 50, y);
+      capsRight('Status', W - M, y);
+      y += 3;
+      rule(y, P.line);
+      (cov.requestedIds || []).forEach(function (id) {
+        var m = MODULES[id] || { label: humanizeId(id), covers: '' };
+        font('normal', 8.5);
+        var ls = wrap(m.covers, 92);
+        var rh = Math.max(1, ls.length) * lh(8.5, 1.4) + 4.4;
+        ensure(rh);
+        var by = y + 5;
+        font('medium', 9);
+        inkC(P.ink);
+        txt(m.label, M, by);
+        font('normal', 8.5);
+        inkC(P.body);
+        txt(ls, M + 50, by, { lineHeightFactor: 1.4 });
+        var ok = (cov.okIds || []).indexOf(id) !== -1;
+        var failed = (cov.failIds || []).indexOf(id) !== -1;
+        toneRight(ok ? { label: 'Completed', color: P.muted, dot: P.pass } : failed ? { label: 'Failed', color: P.critical } : { label: 'Skipped', color: P.faint }, W - M, by, 8.6);
+        y += rh;
+        rule(y, P.hair);
+      });
+      y += 10;
+
+      subHead('Severity levels');
+      SEVERITY_DEFINITIONS.forEach(function (d) {
+        font('normal', 9);
+        var ls = wrap(d[1], CW - 26);
+        ensure(ls.length * lh(9, 1.4) + 3);
+        dot(M + 1, y + 2.4, P[d[0]]);
+        font('semibold', 9);
+        inkC(P.ink);
+        txt(severityLabel(d[0]), M + 4.5, y + 3.5);
+        font('normal', 9);
+        inkC(P.body);
+        txt(ls, M + 26, y + 3.5, { lineHeightFactor: 1.4 });
+        y += ls.length * lh(9, 1.4) + 3;
+      });
+      y += 9;
+
+      subHead('Limitations');
+      LIMITATIONS.forEach(function (t) {
+        font('normal', 9);
+        var ls = wrap(t, CW - 4);
+        ensure(ls.length * lh(9, 1.4) + 2);
+        dot(M + 1, y + 2.4, P.faint);
+        inkC(P.body);
+        txt(ls, M + 4, y + 3.5, { lineHeightFactor: 1.4 });
+        y += ls.length * lh(9, 1.4) + 2;
+      });
+      y += 9;
+
+      var details = [
         ['Prepared by', company || 'Not specified'],
         ['Domain', domain],
         ['Check run', formatUtc(snapshot.startedAt) || '-'],
-        ['Check profile', snapshot.profileLabel + ', ' + snapshot.coverage.completed + ' of ' + snapshot.coverage.requested + ' checks completed'],
+        ['Check profile', (snapshot.profileLabel || '-') + ', ' + cov.completed + ' of ' + cov.requested + ' checks completed'],
         ['Report ID', snapshot.investigationId || '-'],
         ['PDF generated', formatUtc(opts.generatedAt || new Date().toISOString())]
       ];
-      subTitle('Report details');
-      rows.forEach(function (r) {
-        ensure(5.2);
-        font(8.6, 'normal');
-        color(C.muted);
-        put(r[0], M, st.y);
-        font(8.6, r[0] === 'Report ID' || r[0] === 'Domain' ? 'bold' : 'normal', r[0] === 'Report ID' || r[0] === 'Domain' ? 'courier' : 'helvetica');
-        color(C.ink);
-        put(r[1], M + 36, st.y);
-        st.y += 5.2;
+      ensure(22 + details.length * 6 + 14);
+      subHead('Report details');
+      details.forEach(function (r) {
+        font('normal', 9);
+        inkC(P.muted);
+        txt(r[0], M, y + 3.5);
+        if (r[0] === 'Report ID') font('mono', 8.6); else font('medium', 9);
+        inkC(P.ink);
+        txt(clip(r[1], CW - 40), M + 40, y + 3.5);
+        y += 6;
       });
-      st.y += 2;
-      para(snapshot.disclaimer, { size: 8.4, color: C.muted, gap: 0 });
+      y += 4;
+      font('normal', 8);
+      inkC(P.faint);
+      var dl = wrap(snapshot.disclaimer || DISCLAIMER, CW);
+      txt(dl, M, y + 3);
     }
 
-    /* ----- running header and footer ----- */
+    /* ----- running header and footer, then page references ----- */
 
-    // A slim rule above and below the body, not a full-bleed colour bar.
     function chrome() {
       var total = doc.getNumberOfPages();
       for (var p = 2; p <= total; p++) {
         doc.setPage(p);
-        font(7.5, 'bold');
-        color(C.ink);
-        put(domain, M, 9, { charSpace: 0.2 });
-        font(7, 'bold');
-        color(C.muted);
-        doc.text(pdfText((pageSection[p] || '').toUpperCase() || (company || 'Assessment').toUpperCase()), W - M, 9.3, { align: 'right', baseline: 'top', charSpace: 0.4 });
-        stroke(C.line);
-        doc.setLineWidth(0.3);
-        doc.line(M, 14.5, W - M, 14.5);
-
-        doc.line(M, H - 14.5, W - M, H - 14.5);
-        font(7.2, 'normal');
-        color(C.muted);
-        put((formatLongDate(snapshot.startedAt) ? 'Checked ' + formatLongDate(snapshot.startedAt) : 'Website health report') +
-          (snapshot.investigationId ? '  |  ' + snapshot.investigationId : ''), M, H - 11.5);
-        doc.text('Page ' + p + ' of ' + total, W - M, H - 11.5, { align: 'right', baseline: 'top' });
+        font('medium', 8);
+        inkC(P.faint);
+        txt(domain, M, 14);
+        txt(pageSection[p] || '', W - M, 14, { align: 'right' });
+        rule(17.5, P.hair);
+        rule(H - 16, P.hair);
+        font('normal', 7.5);
+        inkC(P.faint);
+        txt(company ? 'Prepared by ' + company : 'Website security assessment', M, H - 11);
+        txt('Page ' + p + ' of ' + total, W - M, H - 11, { align: 'right' });
       }
     }
 
-    function writeIndexPages() {
-      if (!indexSlots.length) return;
-      indexSlots.forEach(function (slot) {
-        var n = findingPages[slot.ref];
+    function writePageRefs() {
+      indexSlots.forEach(function (s) {
+        var n = findingPages[s.ref];
         if (!n) return;
-        doc.setPage(slot.page || 2);
-        font(9, 'bold');
-        color(C.navy);
-        put(String(n), indexRight, slot.y, { align: 'right' });
+        doc.setPage(s.page);
+        font('semibold', 9);
+        inkC(P.ink);
+        txt(String(n), W - M, s.y, { align: 'right' });
       });
-      sectionSlots.forEach(function (slot) {
-        var n = sectionPages[slot.name];
+      sectionSlots.forEach(function (s) {
+        var n = sectionPages[s.name];
         if (!n) return;
-        doc.setPage(slot.page || 2);
-        font(9, 'bold');
-        color(C.navy);
-        put(String(n), indexRight, slot.y, { align: 'right' });
+        doc.setPage(s.page);
+        font('normal', 9.5);
+        inkC(P.muted);
+        txt('page ' + n, s.x, s.y);
       });
     }
 
     cover();
-    doc.addPage();
-    paintPaper();
-    st.y = TOP;
-    contentsPage();
-    detailedFindings();
-    postureTable();
-    scopeAndMethod();
+    summary();
+    findings();
+    allChecks();
+    about();
     chrome();
-    writeIndexPages();
-    if (opts.returnDoc !== false) return doc;
+    writePageRefs();
     return doc;
   }
 
@@ -2176,11 +2048,59 @@
     renderBrandingPanel(mounts.branding, brand);
     mounts.focus.innerHTML = renderFocusHtml(snapshot) + renderCoverageHtml(snapshot);
     renderExportBar(mounts.exportBar);
+    loadPdfFonts();
 
     var checklist = document.getElementById('inv-checklist');
     if (checklist) {
       checklist.querySelectorAll('.inv-export-actions').forEach(function (el) { el.remove(); });
     }
+  }
+
+  var FONT_BASE = (function () {
+    try {
+      var s = global.document && global.document.currentScript;
+      if (s && s.src) return s.src.split('?')[0].replace(/[^\/]*$/, '') + 'fonts/';
+    } catch (e) { /* use the default */ }
+    return '/assets/fonts/';
+  })();
+  var pdfFonts = { data: null, settled: false, promise: null };
+
+  function bufferToBase64(buf) {
+    var bytes = new Uint8Array(buf);
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(out);
+  }
+
+  // Fetched once in the background; the PDF falls back to Helvetica if this fails.
+  function loadPdfFonts() {
+    if (pdfFonts.promise) return pdfFonts.promise;
+    var keys = Object.keys(PDF_FONTS);
+    if (!global.fetch) {
+      pdfFonts.settled = true;
+      pdfFonts.promise = Promise.resolve(null);
+      return pdfFonts.promise;
+    }
+    pdfFonts.promise = Promise.all(keys.map(function (k) {
+      return fetch(FONT_BASE + PDF_FONTS[k]).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      }).then(bufferToBase64);
+    })).then(function (list) {
+      var out = {};
+      keys.forEach(function (k, i) { out[k] = list[i]; });
+      pdfFonts.data = out;
+      return out;
+    }).catch(function (err) {
+      console.warn('PDF fonts unavailable, using Helvetica.', err);
+      return null;
+    }).then(function (v) {
+      pdfFonts.settled = true;
+      return v;
+    });
+    return pdfFonts.promise;
   }
 
   function openPdfInBrowser(btn) {
@@ -2191,17 +2111,29 @@
       alert('PDF library failed to load. Hard-refresh the page and try again.');
       return;
     }
-    // Built synchronously so window.open still counts as part of the click.
+    loadPdfFonts();
+    if (!pdfFonts.settled) {
+      // Open the tab inside the click so pop-up blockers allow it, then fill it.
+      var win = window.open('', '_blank');
+      pdfFonts.promise.then(function () { showPdf(snapshot, JsPDF, btn, win); });
+      return;
+    }
+    showPdf(snapshot, JsPDF, btn, null);
+  }
+
+  function showPdf(snapshot, JsPDF, btn, win) {
     var url;
     try {
-      url = URL.createObjectURL(buildPdf(snapshot, JsPDF).output('blob'));
+      url = URL.createObjectURL(buildPdf(snapshot, JsPDF, { fonts: pdfFonts.data }).output('blob'));
     } catch (err) {
       console.error(err);
+      if (win) win.close();
       alert('Could not build the PDF. Try Download .md instead.');
       return;
     }
     global.__hrLastPdfUrl = url;
-    window.open(url, '_blank');
+    if (win) win.location.href = url;
+    else window.open(url, '_blank');
     var note = document.getElementById('hr-pdf-note');
     if (!note && btn && btn.parentNode) {
       note = document.createElement('p');

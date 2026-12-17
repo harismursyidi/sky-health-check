@@ -22,7 +22,7 @@
 </ul>
 
 <h3>How to read your report</h3>
-<p>Focus first lists up to three confirmed issues to fix before anything else. The PDF report adds a cover page, an executive summary, a posture overview of every completed check, and a detailed entry for each finding with fix steps and a command to verify the fix. Re-run the check after changes. DNS TTLs and CDN caches can delay what the public sees by minutes or hours.</p>
+<p>Open findings lists the highest confirmed issues to fix before anything else. The PDF report adds a cover page, a one-page summary with charts, an index of findings, a short card for each finding with fix steps and a command to verify the fix, and a table of every check. Re-run the check after changes. DNS TTLs and CDN caches can delay what the public sees by minutes or hours.</p>
 
 <h3>Common problems</h3>
 <ul>

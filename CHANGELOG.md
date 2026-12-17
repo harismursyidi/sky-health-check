@@ -10,6 +10,7 @@ What changed in each version, newest first.
 - **Full-check findings.** DNS propagation problems, HTTP/HTTPS reachability and traceroute loss are now explained as findings (no new network probes).
 
 ### Fixed
+- The mail hosts row for a domain with a null MX record read "Null MX (0 . — explicitly sends/receives no mail)". It now says "Null MX (0 .): the domain says it accepts no mail".
 - Visitors could fake `CF-Connecting-IP` or `X-Forwarded-For` to get around the rate limit when PHP was reached directly (for example with `php -S`). Forwarded headers are now only read when the request comes through a proxy listed in `SKYAI_TRUSTED_PROXIES`. The Docker setup was not affected, because nginx does not pass those headers to PHP.
 - FAQ and the guide under the report no longer claim an `ads.txt` check that the tool does not run, and no longer link to pages the public build does not include.
 - Resolvers the checker could not reach no longer count as split DNS, and a traceroute blocked by the checker's own network no longer produces a finding.

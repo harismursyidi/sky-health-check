@@ -4,9 +4,11 @@
 
 **One copy works for all your sites, one domain at a time.** Nothing goes on the sites themselves. You don't need to move them, point DNS at the checker or put another website on the internet.
 
-[Try it on your laptop](#try-it-on-your-laptop) · [Use Docker](#docker) · [See a sample report](#what-a-report-looks-like)
+[Try it on your laptop](#try-it-on-your-laptop) · [Use Docker](#docker) · [See a sample report](#what-a-report-looks-like) · [Open the sample PDF](screenshots/sample-report.pdf)
 
-![The home page, with a box to type a domain into](screenshots/01-home.png)
+![A white-label PDF report: a cover page and a one-page summary with a chart of checks passed](screenshots/pdf-cover-summary.png)
+
+*The PDF from a Full check of `example.com`, with a made-up company name and logo added.*
 
 ## Hi, I'm Haris
 
@@ -41,29 +43,44 @@ php -S 127.0.0.1:8080 -t html
 No PHP installed? [Use Docker instead](#docker).
 
 1. Open <http://127.0.0.1:8080> on the same computer. That's the checker.
+   ![The home page, with a box to type a domain into](screenshots/01-home.png)
 2. Enter the public domain you manage, or use `example.com` for a demo. Leave **Quick check** selected and click **Check this website**.
-3. Read **Focus first** for up to three confirmed actions, then the detailed findings. The report uses the time the check ran, not when you export it.
+3. Read **Open findings** for the highest confirmed items, then the detailed findings below it. The report uses the time the check ran, not when you export it.
 4. Optional: under **White-label this report**, add your company name and a PNG/JPEG logo. Branding stays in this browser only.
 5. Click **Open PDF** to build a client-ready PDF and open it in a new browser tab. You can also copy or download Markdown.
 6. To check another site, replace the domain and run the check again. Press `Ctrl+C` in the terminal when you're done.
 
 ## What a report looks like
 
-These screenshots show one run against `example.com`. Your results may look different.
+These screenshots come from one Full check of `example.com`. Your results will differ.
 
-The summary shows the overall result, followed by details like when the domain expires, whether the certificate is valid and where the domain receives mail.
+The top of the report gives the overall verdict and a snapshot of what is public about the domain: when it expires, whether the certificate is valid, and where it receives mail.
 
-![The top of a report, with the overall verdict and a snapshot of the domain](screenshots/02-report-summary.png)
+![The verdict and a snapshot of the domain](screenshots/02-report-summary.png)
 
-Below that, you'll see **Priority issues** and **Other findings**. In this example, the report groups three missing headers under “Browser hardening”.
+**Open findings** lists the highest confirmed items. Each one says what was found, what to change, and a command to confirm the fix. If the evidence is only partial, it stays out of this list.
 
-![Priority issues and other findings, each with a one line explanation and an effort label](screenshots/03-priority-issues.png)
+![The open findings list](screenshots/03-open-findings.png)
 
-Here the checker detected Cloudflare, so the instructions mention its dashboard. Check that the advice fits your setup before applying it.
+Further down, each issue opens into step by step instructions. Here the checker detected Cloudflare, so the steps mention its dashboard. Check that the advice fits your setup before you apply it.
 
 ![Step by step fix instructions with a copyable header snippet](screenshots/04-fix-steps.png)
 
-To send results to a client or your host, use **Open PDF**, **Copy Markdown**, or **Download .md**. Open PDF builds an A4 report and opens it in a new browser tab. It has:
+The action checklist turns the same advice into a list you can tick off or copy for your team.
+
+![The action checklist](screenshots/05-action-checklist.png)
+
+### Sending the result to someone
+
+Use **Open PDF**, **Copy Markdown** or **Download .md**.
+
+![The export buttons under the check summary](screenshots/06-export-pdf.png)
+
+To put your own name on the PDF, fill in **White-label this report**. The company name and logo stay in your browser and are never uploaded.
+
+![The white-label panel with a company name and logo](screenshots/07-white-label.png)
+
+Open PDF builds an A4 report and opens it in a new tab. [This is a sample](screenshots/sample-report.pdf). It has:
 
 - a cover page with your name or logo, the domain and the date;
 - a one-page summary with a chart of checks passed, findings by severity, and a short line on what each category covers;
@@ -72,11 +89,11 @@ To send results to a client or your host, use **Open PDF**, **Copy Markdown**, o
 - every check that ran, grouped by category, with the value it returned;
 - the severity levels and the limits of a passive check.
 
+![A finding card and the table of every check](screenshots/pdf-findings-checks.png)
+
 Every page after the cover carries your branding, the domain and page numbers. It is a point-in-time passive check, not a security certification.
 
 **Share Result** shares a link to the checker, not a saved report. A `localhost` link points to the recipient's own computer, so send the PDF or Markdown file instead if you're running it locally.
-
-![The action checklist with copy and download buttons](screenshots/05-action-checklist.png)
 
 ## What it checks
 

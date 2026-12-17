@@ -643,7 +643,7 @@ $related_learn_title = '';
   font-weight: 700;
   color: var(--text);
 }
-.inv-check-subject::after { content: " — "; color: var(--text3); font-weight: 400; }
+.inv-check-subject::after { content: ": "; color: var(--text3); font-weight: 400; }
 .inv-check-detail { color: var(--text2); }
 
 /* Final thoughts (Polish Pass) */
@@ -2076,7 +2076,7 @@ $related_learn_title = '';
       if (hosts.length) {
         var anyDeadMx = hosts.some(function(h) { return !h.null_mx && !h.resolves; });
         var mxText = hosts.map(function(host) {
-          if (host.null_mx) return 'Null MX (0 . — explicitly sends/receives no mail)';
+          if (host.null_mx) return 'Null MX (0 .): the domain says it accepts no mail';
           return host.host + (host.resolves ? '' : ' (no IP address!)');
         }).join(', ');
         row('Mail hosts (MX)', (anyDeadMx ? invBadge('err', 'Broken host') : invBadge('ok', 'Active')) + escapeHtml(mxText));
@@ -2952,7 +2952,7 @@ $related_learn_title = '';
 
     var summary;
     if (status === 'critical') {
-      summary = 'Overall, ' + domain + ' has some serious issues worth prioritising. The good news is that each one is well understood and fixable — this report explains exactly what to do for each.';
+      summary = 'Overall, ' + domain + ' has some serious issues worth prioritising. The good news is that each one is well understood and fixable, and this report explains exactly what to do for each.';
     } else if (status === 'warn') {
       summary = 'Overall, ' + domain + ' is in reasonable shape, with a few areas worth tidying up. None of what we found is an emergency, but addressing these items will make the site more reliable and trustworthy over time.';
     } else {
@@ -2966,9 +2966,9 @@ $related_learn_title = '';
       next = 'We\u2019d suggest starting with the priority items above' +
         (otherCount > 0 ? ', then working through the smaller improvements when you have time.' : '.');
     } else if (immediate) {
-      next = 'A few checks flagged something worth a closer look — see the details below before deciding what to change.';
+      next = 'A few checks flagged something worth a closer look. See the details below before deciding what to change.';
     } else if (otherCount > 0) {
-      next = 'There\u2019s nothing urgent to act on — the items above are smaller improvements you can make whenever it\u2019s convenient.';
+      next = 'There\u2019s nothing urgent to act on. The items above are smaller improvements you can make whenever it\u2019s convenient.';
     } else {
       next = 'There\u2019s nothing to act on right now. It\u2019s worth re-checking periodically, as certificates renew and configurations change over time.';
     }
